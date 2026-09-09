@@ -1654,11 +1654,16 @@
   {
     "name": "ほのおのたてがみ",
     "effect": "ほのおタイプの技の威力が1.5倍になる",
-    "hasMult": true,
+    "hasMult": false,
     "atkPowerUp": {
       "type": "ほのお",
       "mult": 1.5,
       "info": "ほのおのたてがみ: ほのお技×1.5"
     }
+  },
+  {
+    "name": "はどうのぼうご",
+    "effect": "接触技で受けるダメージが半減する。",
+    "hasMult": false
   }
 ]
