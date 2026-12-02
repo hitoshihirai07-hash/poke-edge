@@ -1665,5 +1665,10 @@
     "name": "はどうのぼうご",
     "effect": "接触技で受けるダメージが半減する。",
     "hasMult": false
+  },
+  {
+    "name": "とくじょう",
+    "effect": "出たときに特攻1段階あがる",
+    "hasMult": false
   }
 ]
