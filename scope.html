@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-adsense-account" content="ca-pub-7687416670736373">
 <title>PokeEdge | バトルアナライザー</title>
@@ -17,15 +18,7 @@
 <script src="usage-tracker.js"></script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<script>
-(function(){
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  var dark={'--bg':'#07090f','--bg2':'#0b0e1a','--panel':'#0f1423','--border':'#1a2540','--border2':'#243356','--accent':'#00c8f0','--accent2':'#ff3060','--accent3':'#ffc800','--green':'#00e676','--text':'#d8e8ff','--text2':'#4a6080','--text3':'#7a90b0'};
-  var light={'--bg':'#e8f4f8','--bg2':'#d0e8f0','--panel':'#f4fbff','--border':'#90c8e0','--border2':'#60a8cc','--accent':'#0066aa','--accent2':'#cc1040','--accent3':'#cc7700','--green':'#007744','--text':'#051828','--text2':'#2a5070','--text3':'#0a3050'};
-  var vars=t==='light'?light:dark, root=document.documentElement.style;
-  for(var k in vars) root.setProperty(k,vars[k]);
-})();
-</script>
+
 <style>
 :root{--bg:#07090f;--bg2:#0b0e1a;--panel:#0f1423;--border:#1a2540;--border2:#243356;--accent:#00c8f0;--accent2:#ff3060;--accent3:#ffc800;--green:#00e676;--text:#d8e8ff;--text2:#4a6080;--text3:#7a90b0;}
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -809,6 +802,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:16
 }
 
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 
@@ -5290,18 +5284,6 @@ async function clearAllCalcRecords(){
   else { render(); refreshDamage(); }
 })();
 
-var THEMES={
-  dark:{'--bg':'#07090f','--bg2':'#0b0e1a','--panel':'#0f1423','--border':'#1a2540','--border2':'#243356','--accent':'#00c8f0','--accent2':'#ff3060','--accent3':'#ffc800','--green':'#00e676','--text':'#d8e8ff','--text2':'#4a6080','--text3':'#7a90b0'},
-  light:{'--bg':'#e8f4f8','--bg2':'#d0e8f0','--panel':'#f4fbff','--border':'#90c8e0','--border2':'#60a8cc','--accent':'#0066aa','--accent2':'#cc1040','--accent3':'#cc7700','--green':'#007744','--text':'#051828','--text2':'#2a5070','--text3':'#0a3050'}
-};
-function applyTheme(t){
-  var vars=THEMES[t]||THEMES.dark,root=document.documentElement.style;
-  for(var k in vars)root.setProperty(k,vars[k]);
-  localStorage.setItem('pokeedge_theme',t);
-  var btn=document.getElementById('theme-btn');
-  if(btn)btn.textContent=t==='light'?'🌙':'☀️';
-}
-function toggleTheme(){var t=localStorage.getItem('pokeedge_theme')||'dark';applyTheme(t==='dark'?'light':'dark');}
 function toggleNav(){var nav=document.querySelector('.header-nav');var hb=document.getElementById('hamburger');var ov=document.getElementById('nav-overlay');if(!nav)return;nav.classList.toggle('open');hb.classList.toggle('open');ov.classList.toggle('show');}
 function closeNav(){var nav=document.querySelector('.header-nav');var hb=document.getElementById('hamburger');var ov=document.getElementById('nav-overlay');if(!nav)return;nav.classList.remove('open');hb.classList.remove('open');ov.classList.remove('show');}
 
@@ -5320,7 +5302,6 @@ window.onload=async()=>{
   await renderScopeStats();
   await renderScopeHistory();
   await renderCalcHistory();
-  applyTheme(localStorage.getItem('pokeedge_theme')||'dark');
   document.getElementById('hamburger')?.addEventListener('click',toggleNav);
   document.getElementById('nav-overlay')?.addEventListener('click',closeNav);
   showPhase(getCalcPhaseFromHash());

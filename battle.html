@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-adsense-account" content="ca-pub-7687416670736373">
 <title>バトルシミュレーション | PokeEdge</title>
@@ -14,22 +15,7 @@
 <link rel="canonical" href="https://poke-edge.pages.dev/battle.html">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-sync.js"></script>
-<script>
-(function(){
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  document.documentElement.setAttribute('data-theme',t);
-})();
-</script>
-<script>
-(function(){
-  var dark={'--bg':'#07090f','--bg2':'#0b0e1a','--panel':'#0f1423','--border':'#1a2540','--border2':'#243356','--accent':'#00c8f0','--accent2':'#ff3060','--accent3':'#ffc800','--green':'#00e676','--text':'#d8e8ff','--text2':'#4a6080','--text3':'#7a90b0'};
-  var light={'--bg':'#e8f4f8','--bg2':'#d0e8f0','--panel':'#f4fbff','--border':'#90c8e0','--border2':'#60a8cc','--accent':'#0066aa','--accent2':'#cc1040','--accent3':'#cc7700','--green':'#007744','--text':'#051828','--text2':'#2a5070','--text3':'#0a3050'};
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  var vars=t==='light'?light:dark;
-  var root=document.documentElement.style;
-  for(var k in vars) root.setProperty(k,vars[k]);
-})();
-</script>
+<script src="held-item-stats.js"></script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -112,6 +98,7 @@ header{position:sticky;top:0;z-index:100;background:rgba(7,9,15,.96);backdrop-fi
 </style>
 <link rel="stylesheet" href="contrast-tune.css">
 <link rel="stylesheet" href="updates-widget.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <header>
@@ -398,7 +385,7 @@ function resolveMega(unit){if(!canUseMega(unit))return null;const forms=getMegaF
 function syncMegaAbility(unit){const options=getAbilityOptions(unit.current.name);if(options.length)unit.ability=options[0];}
 function itemEffect(unit){const item=itemByName(unit&&unit.item);return item?String(item.effect||''):'';}
 function isBattleRelevantItem(item){return !!(item&&item.name&&(isMegaStoneItem(item)||/(威力|ダメージ|攻撃|特攻|素早さ|回復|半減|HPを1残|最大HP|メガシンカ)/.test(String(item.effect||''))));}
-function getItemStatMultiplier(unit, statKey){
+function getItemEffectStatMultiplier(unit, statKey){
   const effect=itemEffect(unit);
   const labels={atk:'攻撃',def:'防御',spa:'特攻',spd:'特防',spe:'素早さ'};
   let mult=1;
@@ -470,7 +457,24 @@ function parseHits(raw){const s=String(raw||'1');if(/[～〜~]/.test(s)){const a
 function hitCountForMove(attacker,move,randomize=true){const h=parseHits(move.hits);if(h.max<=1)return 1;if(attacker?.ability==='スキルリンク')return h.max;if(!randomize){if(h.min===2&&h.max===5)return 3;return Math.max(h.min,Math.round((h.min+h.max)/2));}if(h.min===2&&h.max===5){const r=Math.random();return r<.35?2:r<.7?3:r<.85?4:5;}return h.min+Math.floor(Math.random()*(h.max-h.min+1));}
 function hitText(hitCount){return hitCount>1?` / ${hitCount}回ヒット`:'';}
 function getAbilityStatMultiplier(unit,k){let mult=1;const ab=unit.ability,w=battleWeather();if(k==='spe'){if((ab==='すいすい'&&w==='rain')||(ab==='ようりょくそ'&&w==='sun')||(ab==='すなかき'&&w==='sand')||(ab==='ゆきかき'&&w==='snow')||(ab==='サーフテール'&&battleField()==='electric'))mult*=2;if(ab==='かるわざ'&&unit.usedItem)mult*=2;if(ab==='はやあし'&&unit.status)mult*=1.5;if(ab==='スロースタート'&&unit.turnsActive<5)mult*=.5;}if(k==='atk'&&ab==='スロースタート'&&unit.turnsActive<5)mult*=.5;if(k==='def'&&w==='snow'&&hasType(unit,'こおり'))mult*=1.5;if(k==='spd'&&w==='sand'&&hasType(unit,'いわ'))mult*=1.5;return mult;}
-function getStats(unit){const rec=unit.rec||{};const p=unit.current||unit.base;const lv=parseInt(rec.lv)||50;const iv=parseInt(rec.iv)||31;const ev=rec.ev||unit.ev||{};const nature=NATURES[rec.nature]||NATURES['がんばりや'];const champ=(rec.gameMode||'champions')==='champions';const stats={lv,hp:calcHP(p.hp,iv,+ev.hp||0,lv,champ),atk:calcStat(p.atk,iv,+ev.atk||0,lv,nature.atk,champ),def:calcStat(p.def,iv,+ev.def||0,lv,nature.def,champ),spa:calcStat(p.spa,iv,+ev.spa||0,lv,nature.spa,champ),spd:calcStat(p.spd,iv,+ev.spd||0,lv,nature.spd,champ),spe:calcStat(p.spe,iv,+ev.spe||0,lv,nature.spe,champ)};['atk','def','spa','spd','spe'].forEach(k=>{stats[k]=Math.max(1,Math.floor(stats[k]*getItemStatMultiplier(unit,k)*getAbilityStatMultiplier(unit,k)*rankMultiplier(unit.ranks?.[k]||0)));});return stats;}
+function getStats(unit, includeStatItem=true){
+  const rec=unit.rec||{}, p=unit.current||unit.base;
+  const lv=parseInt(rec.lv)||50, iv=parseInt(rec.iv)||31, ev=rec.ev||unit.ev||{};
+  const nature=NATURES[rec.nature]||NATURES['がんばりや'];
+  const champ=(rec.gameMode||'champions')==='champions';
+  const stats={lv, hp:calcHP(p.hp,iv,+ev.hp||0,lv,champ)};
+  const itemStat=HeldItemStats.statKey(unit.item);
+  ['atk','def','spa','spd','spe'].forEach(k=>{
+    const base=calcStat(p[k],iv,+ev[k]||0,lv,nature[k],champ);
+    const ability=getAbilityStatMultiplier(unit,k);
+    const rank=rankMultiplier(unit.ranks?.[k]||0);
+    // The three held stat items are applied after rank rounding, or in damage() for borrowed stats.
+    const otherItemMult=itemStat ? 1 : getItemEffectStatMultiplier(unit,k);
+    stats[k]=Math.max(1,Math.floor(base*otherItemMult*ability*rank));
+    if(includeStatItem && k===itemStat) stats[k]=Math.floor(stats[k]*HeldItemStats.multiplier(unit.item,k));
+  });
+  return stats;
+}
 function normalizeMoveNameForLookup(name){return String(name||'').replace(/[０-９]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xFEE0)).trim();}
 function getMoveMaster(name){const raw=String(name||'').trim();const normalized=normalizeMoveNameForLookup(raw);return state.movesByName.get(raw)||state.movesByName.get(normalized)||state.moves.find(m=>normalizeMoveNameForLookup(m.name)===normalized)||null;}
 function normalizeMoveEntry(entry){if(typeof entry==='string')entry={name:entry};const rawName=entry&&entry.name;const master=getMoveMaster(rawName);const name=master?.name||rawName||'';if(!name)return null;return {name,type:entry.type||master?.type||'',category:entry.category||master?.category||'',power:parseInt(String(entry.power||master?.power||'').replace(/[^0-9-]/g,''))||0,accuracy:entry.accuracy||master?.accuracy||'',hits:entry.hits||master?.hits||'1',contact:!!(entry.contact||master?.contact),effect:entry.description||entry.effect||master?.effect||''};}
@@ -479,7 +483,7 @@ function getKnownMoves(name){const names=[name,displayNameFor(name)];if(isAegisl
 function getProfileMoveEntries(profile){return profile&&Array.isArray(profile.moves)?profile.moves.map(m=>({name:m.name})):[];}
 function chooseMoves(p,rec,profile=null){const seen=new Set();const list=[];const push=m=>{const x=normalizeMoveEntry(m);if(!x||seen.has(x.name))return;seen.add(x.name);list.push(x);};getProfileMoveEntries(profile).forEach(push);(rec&&Array.isArray(rec.moves)?rec.moves:[]).forEach(push);getKnownMoves(p.name).forEach(push);if(!list.length)state.moves.filter(m=>m.power>0).slice(0,30).forEach(push);const preferred=list.slice(0,4);if(preferred.length>=4)return preferred;const damaging=list.filter(m=>m.category!=='変化'&&m.power>0&&!preferred.some(x=>x.name===m.name));const status=list.filter(m=>m.category==='変化'&&!preferred.some(x=>x.name===m.name));return preferred.concat(damaging.sort((a,b)=>(b.power||0)-(a.power||0)),status).slice(0,4);}
 function buildProfileRecord(baseName,profile,rec){const out=Object.assign({},rec||{});if(profile){if(profile.item)out.item=profile.item.name;if(profile.ability)out.ability=profile.ability.name;if(profile.nature)out.nature=normalizeNatureText(profile.nature.raw||profile.nature.name);if(profile.spread)out.ev=parseSpreadText(profile.spread.raw||profile.spread.name);out.gameMode='champions';out.lv=out.lv||50;out.iv=out.iv||31;}return out;}
-function makeUnit(p,opts={}){const rec=opts.rec||null;const profile=opts.profile||getRankingProfiles(displayNameFor(p.name))[opts.profileIndex||0]||null;const base=isAegislashName(p.name)?(getAegislashShield()||p):(isPalafinName(p.name)?(getPalafinNaive()||p):(getBasePokemon(p.name)||p));const current=(isAegislashName(p.name)||isPalafinName(p.name))?base:(isMegaFormName(p.name)?p:base);const mergedRec=buildProfileRecord(base.name,profile,rec);const item=opts.item||mergedRec.item||'';const ability=opts.ability||defaultAbilityFor(base.name,profile,mergedRec);const unit={id:opts.id||Math.random().toString(36).slice(2),base,current,item,ability,rec:mergedRec,profileIndex:profile?profile.index:(opts.profileIndex||0),mega:isMegaFormName(p.name),hp:1,maxHp:1,moves:[],ev:opts.ev||mergedRec.ev||{},ranks:{atk:0,def:0,spa:0,spd:0,spe:0,acc:0,eva:0},status:'',volatile:{},usedItem:false,palafinSwitched:false,turnsActive:0};unit.moves=chooseMoves(current,mergedRec,profile);const st=getStats(unit);unit.maxHp=st.hp;unit.hp=st.hp;return unit;}
+function makeUnit(p,opts={}){const rec=opts.rec||null;const profile=opts.profile||getRankingProfiles(displayNameFor(p.name))[opts.profileIndex||0]||null;const base=isAegislashName(p.name)?(getAegislashShield()||p):(isPalafinName(p.name)?(getPalafinNaive()||p):(getBasePokemon(p.name)||p));const current=(isAegislashName(p.name)||isPalafinName(p.name))?base:(isMegaFormName(p.name)?p:base);const mergedRec=buildProfileRecord(base.name,profile,rec);const item=opts.item ?? mergedRec.item ?? '';const ability=opts.ability||defaultAbilityFor(base.name,profile,mergedRec);const unit={id:opts.id||Math.random().toString(36).slice(2),base,current,item,ability,rec:mergedRec,profileIndex:profile?profile.index:(opts.profileIndex||0),mega:isMegaFormName(p.name),hp:1,maxHp:1,moves:[],ev:opts.ev||mergedRec.ev||{},ranks:{atk:0,def:0,spa:0,spd:0,spe:0,acc:0,eva:0},status:'',volatile:{},usedItem:false,palafinSwitched:false,turnsActive:0};unit.moves=chooseMoves(current,mergedRec,profile);const st=getStats(unit);unit.maxHp=st.hp;unit.hp=st.hp;return unit;}
 function damage(attacker,defender,move,randomize=true){if(!move||move.category==='変化')return {min:0,max:0,avg:0,eff:1,text:'変化技'};const typed=moveTypeWithAbility(attacker,move);let mtype=typed.type;let power=+move.power||0;if(move.name==='ウェザーボール'&&battleWeather())power=100;if(['しおふき','ふんか','ドラゴンエナジー'].includes(move.name))power=Math.max(1,Math.floor(150*attacker.hp/Math.max(1,attacker.maxHp)));if(['きしかいせい','じたばた'].includes(move.name))power=lowHpPower(attacker);const speedPower=speedRatioPower(move.name,attacker,defender);if(speedPower)power=speedPower;if(move.name==='からげんき'&&attacker.status)power*=2;if(move.name==='ベノムショック'&&['どく','もうどく'].includes(defender.status))power*=2;if(move.name==='たたりめ'&&defender.status)power*=2;if(move.name==='しっぺがえし'&&getStats(attacker).spe<getStats(defender).spe)power*=2;if(move.name==='はたきおとす'&&defender.item)power=Math.floor(power*1.5);if(move.name==='アクロバット'&&!attacker.item)power*=2;power=terrainMoveBasePower(move.name,power,attacker,defender);if((!power||power<1)&&isWeightMove(move.name))power=weightPower(move.name,attacker.current.weight,defender.current.weight);if(!power)return {min:0,max:0,avg:0,eff:1,text:'威力なし'};const atkStats=getStats(attacker),defStats=getStats(defender);const cat=move.category==='物理'?'物理':'特殊';let atk=cat==='物理'?atkStats.atk:atkStats.spa;let def=cat==='物理'?defStats.def:defStats.spd;if(move.name==='ボディプレス'){atk=atkStats.def;def=defStats.def;}if(move.name==='イカサマ')atk=defStats.atk;if(['サイコショック','サイコブレイク','しんぴのつるぎ'].includes(move.name))def=defStats.def;const eff=typeEffForBattle(attacker,defender,mtype,move.name);const defMods=defensiveAbilityMods(defender,attacker,move,mtype,cat,eff);if(defMods.immune||eff===0)return {min:0,max:0,avg:0,eff:0,text:'無効'};const atkMods=offensiveAbilityMods(attacker,defender,move,mtype,cat,power);power=Math.max(1,Math.floor(power*typed.powerMult*atkMods.powerMult*fieldPowerMultiplier(move.name,mtype,attacker,defender)*auraPowerMultiplier(mtype,attacker.ability,defender.ability)));atk=Math.max(1,Math.floor(atk*atkMods.atkMult));def=Math.max(1,Math.floor(def*defMods.defMult));let stab=getTypes(attacker.current).includes(mtype)||['へんげんじざい','リベロ'].includes(attacker.ability)?1.5:1;if(stab>1&&attacker.ability==='てきおうりょく')stab=2;let dmgMult=atkMods.dmgMult*defMods.dmgMult*weatherPowerMultiplier(mtype);if(move.effect&&/急所に当たりやすい|必ず急所/.test(move.effect))dmgMult*=move.effect.includes('必ず急所')?1.5:1.12;if(attacker.status==='やけど'&&cat==='物理'&&!['こんじょう','からげんき'].includes(attacker.ability)&&move.name!=='からげんき')dmgMult*=.5;const itemMult=getMovePowerItemMultiplier(Object.assign({},attacker,{current:Object.assign({},attacker.current,{type1:mtype,type2:''})}),defender,Object.assign({},move,{type:mtype}),eff)*getDefensiveItemMultiplier(defender,Object.assign({},move,{type:mtype}),eff);const base=Math.floor(Math.floor(Math.floor((atkStats.lv*2/5+2)*power*atk/Math.max(1,def))/50+2)*stab*eff*itemMult*dmgMult);const hits=parseHits(move.hits);const rolls=[];for(let i=0;i<16;i++){const raw=Math.max(0,Math.floor(base*(85+i)/100))*hits.max;rolls.push(abilitySurvivalCap(defender,raw,move));}const avg=Math.floor((randomize?rolls[Math.floor(Math.random()*rolls.length)]:rolls.reduce((a,b)=>a+b,0)/rolls.length));return {min:rolls[0],max:rolls[15],avg,eff,text:`${rolls[0]}〜${rolls[15]}`};}
 function damage(attacker,defender,move,randomize=true){
   if(!move||move.category==='変化')return {min:0,max:0,avg:0,eff:1,hits:1,hitRange:{min:1,max:1},text:'変化技'};
@@ -497,11 +501,15 @@ function damage(attacker,defender,move,randomize=true){
   power=terrainMoveBasePower(move.name,power,attacker,defender);
   if((!power||power<1)&&isWeightMove(move.name))power=weightPower(move.name,attacker.current.weight,defender.current.weight);
   if(!power)return {min:0,max:0,avg:0,eff:1,hits:1,hitRange:{min:1,max:1},text:'威力なし'};
-  const atkStats=getStats(attacker),defStats=getStats(defender);const cat=move.category==='物理'?'物理':'特殊';
-  let atk=cat==='物理'?atkStats.atk:atkStats.spa;let def=cat==='物理'?defStats.def:defStats.spd;
-  if(move.name==='ボディプレス'){atk=atkStats.def;def=defStats.def;}
-  if(move.name==='イカサマ')atk=defStats.atk;
-  if(['サイコショック','サイコブレイク','しんぴのつるぎ'].includes(move.name))def=defStats.def;
+  const atkStats=getStats(attacker,false), defStats=getStats(defender,false);
+  const cat=move.category==='物理'?'物理':'特殊';
+  const attackKey=cat==='物理'?'atk':'spa';
+  const defenseKey=cat==='物理'||['サイコショック','サイコブレイク','しんぴのつるぎ'].includes(move.name)?'def':'spd';
+  let atk=atkStats[attackKey];
+  if(move.name==='ボディプレス') atk=atkStats.def;
+  if(move.name==='イカサマ') atk=defStats.atk;
+  atk=Math.floor(atk*HeldItemStats.multiplier(attacker.item,attackKey));
+  let def=Math.floor(defStats[defenseKey]*HeldItemStats.multiplier(defender.item,defenseKey));
   const eff=typeEffForBattle(attacker,defender,mtype,move.name);const defMods=defensiveAbilityMods(defender,attacker,move,mtype,cat,eff);
   if(defMods.immune||eff===0)return {min:0,max:0,avg:0,eff:0,hits:1,hitRange:{min:1,max:1},text:'無効'};
   const atkMods=offensiveAbilityMods(attacker,defender,move,mtype,cat,power);
@@ -705,7 +713,7 @@ function isSeasonEligiblePokemon(p){if(!p)return false;const name=displayNameFor
 function makeUnitFromPartyMember(m,i,side='player'){const raw=m&&m.pokeName||m&&m.pokemon||m&&m.name||'';let p=isMegaFormName(raw)?getBasePokemon(raw):pokeByName(displayNameFor(raw));if(!p)p=pokeByName(raw);if(!p||!isSeasonEligiblePokemon(p)||isDisplayHiddenFormName(raw)&&!['ギルガルド盾','ギルガルド剣','イルカマン（ナイーブ）','イルカマン（マイティ）'].includes(raw))return null;const rawMoves=Array.isArray(m.moves)?m.moves.map(x=>typeof x==='string'?{name:x}:x):[];const rec={lv:m.lv||50,nature:m.nature||'がんばりや',ability:m.ability||'',iv:m.iv||31,ev:m.ev||{},moves:rawMoves,item:m.item||'',gameMode:m.gameMode||'champions'};const unit=makeUnit(p,{rec,item:m.item||'',ability:m.ability||'',id:(side==='cpu'?'c':'p')+i});const moves=rawMoves.map(normalizeMoveEntry).filter(Boolean).slice(0,4);if(moves.length)unit.moves=moves;return unit;}
 async function refreshSavedParties(){let local=[];try{local=typeof loadParties==='function'?await loadParties():(typeof loadLocalPartiesRaw==='function'?loadLocalPartiesRaw().map(normalizePartyRecord):[]);}catch(e){local=[];}const presets=await fetchJson('party_list.json',{parties:[]});state.savedParties=mergeSavedParties(local,normalizePartyListRecords(presets));renderSavedPartyOptions();}
 async function loadSelectedSavedParty(side='player'){if(!state.savedParties.length)await refreshSavedParties();const idx=parseInt(el('saved-party-select')?.value);if(!Number.isFinite(idx)||idx<0){alert('読み込む保存パーティを選んでください。');return;}const record=state.savedParties[idx];const members=savedPartyMembers(record);const units=[];const seen=new Set();for(const m of members){const u=makeUnitFromPartyMember(m,units.length,side);if(!u)continue;const key=unitSpeciesKey(u);if(seen.has(key))continue;seen.add(key);units.push(side==='cpu'?applyCpuBuildOverrides(u):u);if(units.length>=6)break;}if(units.length<6){alert('この保存パーティには、内定かつ重複なしで読み込めるポケモンが6匹いません。');return;}if(side==='cpu'){state.cpuSix=units;state.cpuManual=true;state.selectedCpuSlot=0;state.rosterTarget='cpu';}else{state.playerSix=units;state.selectedSlot=0;if(!state.cpuManual)generateCpuParty();}renderParties();renderRoster();}
-function generateCpuParty(){if(!state.loaded)return;state.cpuManual=false;const player=state.playerSix.filter(Boolean);const playerSpecies=new Set(player.map(unitSpeciesKey));const pool=buildRandomParty(playerSpecies);state.cpuSix=[];const usedItems=new Set();let megaCapable=0;for(const p of pool){const hasRank=getRankingProfiles(p.name).length>0;let unit=makeUnit(p,{item:hasRank?'':pickCpuItem(p,usedItems,megaCapable<2),id:'c'+state.cpuSix.length,profileIndex:0,ev:hasRank?null:smartCpuEv(p)});if(isMegaCapableUnit(unit)&&megaCapable>=2)unit.item=pickCpuItem(p,usedItems,false);if(unit.item&&usedItems.has(unit.item)){const alt=pickCpuItem(p,usedItems,megaCapable<2);unit.item=alt&& !usedItems.has(alt)?alt:'';}if(isMegaCapableUnit(unit)&&megaCapable>=2)unit.item='';applyCpuBuildOverrides(unit);if(unit.item)usedItems.add(unit.item);if(isMegaCapableUnit(unit))megaCapable++;state.cpuSix.push(unit);if(state.cpuSix.length>=6)break;}renderParties();}
+function generateCpuParty(){if(!state.loaded)return;state.cpuManual=false;const player=state.playerSix.filter(Boolean);const playerSpecies=new Set(player.map(unitSpeciesKey));const pool=buildRandomParty(playerSpecies);state.cpuSix=[];const usedItems=new Set();let megaCapable=0;for(const p of pool){const hasRank=getRankingProfiles(p.name).length>0;let unit=makeUnit(p,{item:hasRank?undefined:pickCpuItem(p,usedItems,megaCapable<2),id:'c'+state.cpuSix.length,profileIndex:0,ev:hasRank?null:smartCpuEv(p)});if(isMegaCapableUnit(unit)&&megaCapable>=2)unit.item=pickCpuItem(p,usedItems,false);if(unit.item&&usedItems.has(unit.item)){const alt=pickCpuItem(p,usedItems,megaCapable<2);unit.item=alt&& !usedItems.has(alt)?alt:'';}if(isMegaCapableUnit(unit)&&megaCapable>=2)unit.item='';applyCpuBuildOverrides(unit);if(unit.item)usedItems.add(unit.item);if(isMegaCapableUnit(unit))megaCapable++;state.cpuSix.push(unit);if(state.cpuSix.length>=6)break;}renderParties();}
 function smartCpuEv(p){return p.atk>=p.spa?{atk:32,spe:32,hp:32}:{spa:32,spe:32,hp:32};}
 function pickCpuItem(p,usedItems=new Set(),allowMega=true){const forms=getMegaForms(p.name);if(allowMega&&forms.length&&Math.random()<.45){const stones=state.megaItems.filter(i=>megaStoneTarget(i)===p.name&&!usedItems.has(i.name));if(stones.length)return stones[Math.floor(Math.random()*stones.length)].name;}const sample=makeUnit(p,{ev:smartCpuEv(p)});const bestType=sample.moves.filter(m=>m.power>0).sort((a,b)=>(b.power||0)-(a.power||0))[0]?.type||'';const scored=state.items.filter(i=>isBattleRelevantItem(i)&&!isMegaStoneItem(i)&&!usedItems.has(i.name)).map(item=>{const effect=String(item.effect||'');let score=0;if(bestType&&effect.includes(bestType+'タイプの技の威力'))score+=45;if(displayNameFor(p.name)==='ピカチュウ'&&effect.includes('ピカチュウの攻撃 特攻'))score+=70;if(effect.includes('素早さが1.5倍'))score+=p.spe<95?25:10;if(effect.includes('最大HPの1/16回復'))score+=14;if(effect.includes('最大HPの1/4回復'))score+=18;if(effect.includes('半減'))score+=8;return {item,score};}).sort((a,b)=>b.score-a.score);return scored[0]&&scored[0].score>0?scored[0].item.name:'';}
 function isHazardMove(move){return ['ステルスロック','まきびし','どくびし','ねばねばネット'].includes(move?.name);}
@@ -864,8 +872,6 @@ function resetAll(){state.playerSix=Array(6).fill(null);state.playerPick=[];stat
 function updateAiText(){const style={balanced:'標準: ダメージと交代をバランスよく評価します。',attack:'攻撃重視: 交代より攻撃を選びやすくなります。',cycle:'交代重視: 不利対面では控えを探しやすくなります。'}[el('ai-style')?.value||'balanced'];const width={1:'技はほぼ最善手を選びます。',2:'上位2択から選びます。',3:'上位3択から選びます。'}[el('ai-width')?.value||2];el('ai-text').textContent=`${style} ${width} 相手に有利な技・交代を数値評価して動きます。`;}
 function toggleNav(){var nav=el('main-nav'),hb=el('hamburger'),ov=el('nav-overlay');if(!nav)return;nav.classList.toggle('open');hb.classList.toggle('open');ov.classList.toggle('show');}
 function closeNav(){var nav=el('main-nav'),hb=el('hamburger'),ov=el('nav-overlay');if(!nav)return;nav.classList.remove('open');hb.classList.remove('open');ov.classList.remove('show');}
-function applyTheme(theme){var dark={'--bg':'#07090f','--bg2':'#0b0e1a','--panel':'#0f1423','--border':'#1a2540','--border2':'#243356','--accent':'#00c8f0','--accent2':'#ff3060','--accent3':'#ffc800','--green':'#00e676','--text':'#d8e8ff','--text2':'#4a6080','--text3':'#7a90b0'};var light={'--bg':'#e8f4f8','--bg2':'#d0e8f0','--panel':'#f4fbff','--border':'#90c8e0','--border2':'#60a8cc','--accent':'#0066aa','--accent2':'#cc1040','--accent3':'#cc7700','--green':'#007744','--text':'#051828','--text2':'#2a5070','--text3':'#0a3050'};var vars=theme==='light'?light:dark;var root=document.documentElement.style;for(var k in vars)root.setProperty(k,vars[k]);document.documentElement.setAttribute('data-theme',theme);}
-function toggleTheme(){var current=localStorage.getItem('pokeedge_theme')||'dark';var next=current==='dark'?'light':'dark';localStorage.setItem('pokeedge_theme',next);applyTheme(next);}
 document.addEventListener('DOMContentLoaded',init);
 </script>
 

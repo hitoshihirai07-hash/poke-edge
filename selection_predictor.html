@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-adsense-account" content="ca-pub-7687416670736373">
 <title>選出予測ツール | PokeEdge</title>
@@ -150,6 +151,7 @@ input,select,button{font:inherit}
 }
 
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <header>
@@ -171,6 +173,7 @@ input,select,button{font:inherit}
     <a href="items.html">アイテム</a>
     <a href="blog.html">記事</a>
   </nav>
+  <button type="button" id="theme-btn" onclick="toggleTheme()" aria-label="ダークモードに切り替え">🌙</button>
 </header>
 <aside class="side-dock"><div class="side-card"><div class="side-title">ツール移動</div><div class="side-links"><a class="side-link" href="calc.html">ダメージ計算</a><a class="side-link" href="endure.html">耐久調整</a><a class="side-link" href="move.html">クイック技ダメージ</a><a class="side-link" href="battle.html">バトルシミュレーション</a><a class="side-link" href="builder.html">構築アシスト</a><a class="side-link" href="party.html">パーティ管理</a><a class="side-link" href="pokemon.html">ポケモン登録</a><a class="side-link" href="items.html">アイテム</a><a class="side-link" href="scope.html">バトルアナライザー</a><a class="side-link active" href="selection_predictor.html">選出予測</a><a class="side-link" href="season.html">使用可能ポケモン</a><a class="side-link" href="speed.html">素早さライン</a><a class="side-link" href="blog.html">記事一覧</a><a class="side-link" href="policy.html">サイト情報</a></div></div></aside>
 <nav class="mobile-tool-nav" aria-label="スマホ用ページ移動">

@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
+<script src="theme.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-adsense-account" content="ca-pub-7687416670736373">
@@ -17,6 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-sync.js"></script>
+<script src="held-item-stats.js"></script>
 <script src="usage-tracker.js"></script>
 <script>window.addEventListener("DOMContentLoaded", async()=>{ if(typeof initAuth==="function") await initAuth(); });</script>
 <style>
@@ -298,8 +300,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:18px
 
 <link rel="stylesheet" href="contrast-tune.css">
 <link rel="stylesheet" href="updates-widget.css">
+<link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="endure-tool">
 <header>
   <div class="logo" onclick="location.href='index.html'">Poke<em>Edge</em></div>
   <div class="header-sep"></div>
@@ -651,10 +654,14 @@ const WEATHER_OPTIONS = [
   {value:'sand', label:'すなあらし'},
   {value:'snow', label:'ゆき'}
 ];
+const STAT_ITEM_OPTIONS = [
+  {value:'hachimaki', label:'こだわりハチマキ（攻撃×1.5）'},
+  {value:'megane', label:'こだわりメガネ（特攻×1.5）'},
+  {value:'assaultvest', label:'とつげきチョッキ（特防×1.5）'}
+];
 const ATTACK_ITEM_OPTIONS = [
   {value:'none', label:'なし'},
-  {value:'hachimaki', label:'こだわりハチマキ ×1.5（物理）'},
-  {value:'megane', label:'こだわりメガネ ×1.5（特殊）'},
+  ...STAT_ITEM_OPTIONS,
   {value:'inochi', label:'いのちのたま ×1.3'},
   {value:'tatsujin', label:'たつじんのおび ×1.2（抜群時）'},
   {value:'juel', label:'ジュエル ×1.3'},
@@ -663,6 +670,7 @@ const ATTACK_ITEM_OPTIONS = [
 ];
 const DEFENSE_ITEM_OPTIONS = [
   {value:'1', label:'なし ×1.0'},
+  ...STAT_ITEM_OPTIONS,
   {value:'def_1.5_kiseki', label:'しんかのきせき ×1.5'},
   {value:'def_0.5_handi', label:'半減きのみ ×0.5'},
   {value:'def_2_metaba', label:'メタルパウダー ×2'}
@@ -1104,6 +1112,8 @@ function ensureRankingConfig(name){
   const nature = getNatureName(stripRate((row.natures || [])[0] || 'がんばりや'));
   const spread = parseSpread((row.spreads || [])[0] || '0-0-0-0-0-0');
   const rankingAbilities = (row.abilities || []).map(stripRate);
+  const itemStat = HeldItemStats.statKey(stripRate((row.items || [])[0] || ''));
+  const rankedItem = STAT_ITEM_OPTIONS.find(option => HeldItemStats.statKey(option.value) === itemStat);
   const cfg = {
     rowName: row.name,
     formName: row.name,
@@ -1113,7 +1123,7 @@ function ensureRankingConfig(name){
     moveOptions: resolveMoveOptionsForPokemon(row.name, row.moves),
     move: '',
     freeMove: '',
-    item: 'none',
+    item: rankedItem?.value || 'none',
     rank: '0',
     weather: '',
     faintedLastRespects: '0',
@@ -1779,30 +1789,6 @@ init().catch(err => {
   el('mode-status').textContent = 'データ読み込みに失敗しました。';
   el('free-result-status').textContent = '必要データの確認が必要です。';
 });
-var THEMES = {
-  dark:  {'--bg':'#0d1420','--bg2':'#141e2e','--panel':'#1a2638','--panel2':'#223249','--line':'#36506f','--text':'#f2f7ff','--muted':'#a8b9cd','--accent':'#59d2ff','--accent2':'#57d89a','--chip':'#24364f','--danger':'#e89999'},
-  light: {'--bg':'#e7edf4','--bg2':'#eef4f8','--panel':'#f8fbff','--panel2':'#f1f6fb','--line':'#b8c8d8','--text':'#162335','--muted':'#566c83','--accent':'#0c6bb7','--accent2':'#157c52','--chip':'#e3ebf2','--danger':'#c15757'}
-};
-function applyTheme(theme){
-  var vars=THEMES[theme]||THEMES.dark, root=document.documentElement.style;
-  for(var k in vars) root.setProperty(k, vars[k]);
-  localStorage.setItem('pokeedge_theme', theme);
-  var btn=document.getElementById('theme-btn');
-  if(btn) btn.textContent = theme==='light' ? '🌙' : '☀️';
-  document.documentElement.setAttribute('data-theme', theme);
-}
-function toggleTheme(){
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  applyTheme(t==='dark' ? 'light' : 'dark');
-}
-(function(){
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  var vars=THEMES[t]||THEMES.dark, root=document.documentElement.style;
-  for(var k in vars) root.setProperty(k, vars[k]);
-  document.documentElement.setAttribute('data-theme', t);
-  var btn=document.getElementById('theme-btn');
-  if(btn) btn.textContent = t==='light' ? '🌙' : '☀️';
-})();
 function toggleNav(){var nav=document.querySelector('.header-nav');var hb=document.getElementById('hamburger');var ov=document.getElementById('nav-overlay');if(!nav)return;nav.classList.toggle('open');hb.classList.toggle('open');ov.classList.toggle('show');}
 function closeNav(){var nav=document.querySelector('.header-nav');var hb=document.getElementById('hamburger');var ov=document.getElementById('nav-overlay');if(!nav)return;nav.classList.remove('open');hb.classList.remove('open');ov.classList.remove('show');}
 

@@ -1,0 +1,136 @@
+/* Shared palette for the public tools and guides. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eff7fc;
+  --bg2: #f5faff;
+  --panel: #fff;
+  --panel2: #f2f8fc;
+  --panel3: #e5f1f8;
+  --border: #b8cfde;
+  --border2: #829fb4;
+  --accent: #126696;
+  --accent2: #b02f46;
+  --accent3: #895700;
+  --green: #217246;
+  --text: #203247;
+  --text2: #4a6375;
+  --text3: #374f62;
+  --on-accent: #fff;
+  --attack: #b12e3c;
+  --defense: #195f9e;
+  --line: var(--border);
+  --muted: var(--text2);
+  --chip: #e6f2ed;
+  --danger: var(--attack);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --text2: #a3b7cf;
+  --text3: #b5c6d9;
+  --attack: #ff98a3;
+  --defense: #7fcaff;
+}
+html[data-theme="light"] body {
+  background: var(--bg);
+}
+html[data-theme="light"] body::before {
+  background: none;
+}
+html[data-theme="light"] body:not(.damage-calculator)::before {
+  background: linear-gradient(155deg, rgba(92, 181, 234, .07), transparent 32%),
+              linear-gradient(335deg, rgba(113, 184, 115, .08), transparent 35%);
+}
+[data-theme="light"] .endure-tool {
+  --accent2: var(--green);
+}
+[data-theme="light"] header {
+  background: #f9fcfe;
+}
+[data-theme="light"] .logo {
+  text-shadow: none;
+}
+[data-theme="light"] .logo em {
+  color: var(--accent2);
+}
+[data-theme="light"] :is(.main-btn, .cta-primary, .btn-primary, .party-save-btn) {
+  color: #fff;
+}
+[data-theme="light"] :is(input, textarea)::placeholder {
+  color: var(--text2);
+  opacity: 1;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[data-theme="light"] :is(.party-mode-switch, .page-info-card) {
+  background: var(--panel);
+}
+[data-theme="light"] :is(.page-info-point, .export-size-btn:not(.is-active)) {
+  background: var(--bg2);
+}
+[data-theme="light"] .export-size-btn:not(.is-active) {
+  opacity: 1;
+}
+[data-theme="light"] .export-size-btn.is-active {
+  background: var(--accent3);
+  color: var(--on-accent);
+}
+[data-theme="light"] .btn.warn {
+  color: var(--attack);
+}
+[data-theme="light"] .breadcrumb .sep {
+  color: var(--text2);
+}
+#theme-btn {
+  flex-shrink: 0;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  padding: 4px 8px;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  [data-theme="light"] .header-nav.open {
+    background: var(--panel);
+  }
+}
+
+/* Keep the matchup selectors, battler cards and mobile tabs in sync. */
+.damage-calculator .matchup-label label[for="atk-search"] {
+  color: var(--attack);
+}
+.damage-calculator .matchup-label label[for="def-search"] {
+  color: var(--defense);
+}
+.damage-calculator .calc-side-atk, #mobile-calc-tab-atk {
+  --side-color: var(--attack);
+}
+.damage-calculator .calc-side-def, #mobile-calc-tab-def {
+  --side-color: var(--defense);
+}
+.damage-calculator .calc-side-card {
+  border-top: 3px solid var(--side-color);
+}
+.damage-calculator .calc-side-card > .card-title {
+  color: var(--side-color);
+  font-weight: 700;
+}
+.damage-calculator .calc-side-card > .card-title::before {
+  background: var(--side-color);
+}
+.damage-calculator .mobile-calc-side-tab.active {
+  color: var(--side-color);
+  border-color: var(--side-color);
+  background: var(--panel);
+  box-shadow: inset 0 -3px var(--side-color);
+}
+.damage-calculator .type-pill {
+  border-radius: 999px;
+}
+.damage-calculator :is(.tp-ノーマル, .tp-むし, .tp-虫) {
+  color: #000;
+}
+[data-theme="light"] .damage-calculator .result-box {
+  background: var(--panel);
+}

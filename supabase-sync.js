@@ -60,7 +60,7 @@ function renderAuthUI() {
   } else {
     container.innerHTML = `
       <a href="auth.html?redirect=${encodeURIComponent(location.pathname.split('/').pop())}"
-        style="background:linear-gradient(135deg,var(--accent),#007a99);color:#000;padding:4px 14px;font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;text-decoration:none;display:inline-block;">ログイン</a>`;
+        style="background:linear-gradient(135deg,var(--accent),#007a99);color:var(--on-accent,#000);padding:4px 14px;font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;text-decoration:none;display:inline-block;">ログイン</a>`;
   }
 }
 

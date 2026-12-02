@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-adsense-account" content="ca-pub-7687416670736373">
 <title>ダメージ計算 | PokeEdge</title>
@@ -548,7 +549,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
 .side-link{display:block;text-decoration:none;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--text);font-size:13px;transition:all .18s}
 .side-link:hover{border-color:var(--accent);color:var(--accent)}
 .side-link.active{border-color:var(--accent);background:rgba(0,200,240,0.08);color:var(--accent);font-weight:700}
-@media(min-width:1241px){body{padding-right:290px;}}
+
 @media(max-width:1240px){.side-dock{display:none}body{padding-right:0;}}
 [data-theme="light"] .side-card{background:rgba(255,255,255,.96);border-color:#a9c4d8;box-shadow:0 8px 24px rgba(63,86,107,.08)}
 [data-theme="light"] .side-title{color:#3f566b}
@@ -692,29 +693,12 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
 @media(max-width:760px){.page-guide{margin:12px 10px 14px;padding:16px}.page-guide .guide-title{font-size:17px}.guide-points{grid-template-columns:1fr}.guide-point{min-height:auto}}
 
 
-/* スマホ用：上部ガイド折りたたみ */
-.mobile-guide-toggle-row{display:none;}
-.mobile-guide-body{display:contents;}
-@media(max-width:768px){
-  .mobile-collapsible-guide{display:block!important;padding:10px 12px!important;margin-bottom:12px!important;gap:0!important;}
-  .mobile-collapsible-guide .mobile-guide-toggle-row{display:block;}
-  .mobile-guide-toggle{width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;text-align:left;border:1px solid var(--border,var(--line,#d4e4ef));background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));color:var(--text,#1d2630);border-radius:14px;padding:10px 12px;font:inherit;cursor:pointer;}
-  .mobile-guide-toggle-label{grid-column:1/2;font-size:11px;line-height:1.2;font-weight:900;letter-spacing:1.5px;color:var(--accent,#087db8);}
-  .mobile-guide-toggle-title{grid-column:1/2;font-size:12px;line-height:1.6;color:var(--text2,var(--muted,#5b6b76));overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
-  .mobile-guide-toggle-action{grid-column:2;grid-row:1/3;align-self:center;font-size:12px;line-height:1;font-weight:900;color:var(--accent,#087db8);border:1px solid var(--border2,var(--line,#d4e4ef));border-radius:999px;padding:7px 10px;white-space:nowrap;}
-  .mobile-collapsible-guide.is-mobile-guide-collapsed .mobile-guide-body{display:none!important;}
-  .mobile-collapsible-guide:not(.is-mobile-guide-collapsed) .mobile-guide-body{display:block;margin-top:12px;}
-  .mobile-collapsible-guide:not(.is-mobile-guide-collapsed) .mobile-guide-toggle-title{-webkit-line-clamp:unset;}
-}
-@media(min-width:769px){
-  .mobile-guide-body{display:contents!important;}
-  .mobile-guide-toggle-row{display:none!important;}
-}
-
 </style>
+<link rel="stylesheet" href="calc-layout.css">
 <script src="usage-tracker.js"></script>
+<link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="damage-calculator">
 <header>
   <div class="logo" onclick="location.href='index.html'">Poke<em>Edge</em></div>
   <div class="header-sep"></div>
@@ -749,675 +733,703 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
   <div class="mobile-tool-scroll"><a class="mobile-tool-link" href="index.html">TOP</a><a class="mobile-tool-link active" href="calc.html" aria-current="page">ダメ計</a><a class="mobile-tool-link" href="endure.html">耐久</a><a class="mobile-tool-link" href="move.html">クイック</a><a class="mobile-tool-link" href="battle.html">バトル</a><a class="mobile-tool-link" href="builder.html">構築</a><a class="mobile-tool-link" href="party.html">パーティ</a><a class="mobile-tool-link" href="pokemon.html">登録</a><a class="mobile-tool-link" href="items.html">アイテム</a><a class="mobile-tool-link" href="scope.html">アナライザー</a><a class="mobile-tool-link" href="selection_predictor.html">選出予測</a><a class="mobile-tool-link" href="season.html">使用可能</a><a class="mobile-tool-link" href="speed.html">素早さ</a><a class="mobile-tool-link" href="blog.html">記事</a><a class="mobile-tool-link" href="policy.html">情報</a></div>
 </nav>
 
-<section class="page-guide" aria-label="ダメージ計算の使い方">
-  <div>
-    <div class="guide-kicker">このページでできること</div>
-    <h1 class="guide-title">攻撃側・防御側・技を細かく指定して、ダメージ幅と確定数を確認できます。</h1>
-    <p class="guide-text">ダメージ計算では、ポケモン、技、タイプ相性、性格補正、努力値、持ち物、特性、ランク補正などを入力し、実戦で想定されるダメージをまとめて確認できます。乱数の最小から最大までを見ながら、確定で倒せるか、耐えられるか、急所や道具の有無で結果が変わるかを比較するためのページです。</p>
-  </div>
-  <div class="guide-points">
-    <div class="guide-point"><strong>1. 初期選択</strong><span>攻撃側、防御側、技をまとめて選ぶと、その後の調整変更に合わせて結果が更新されます。</span></div>
-    <div class="guide-point"><strong>2. 条件調整</strong><span>努力値、性格、ランク、持ち物、特性などを変更し、実際の対戦で起こりやすい条件に近づけられます。</span></div>
-    <div class="guide-point"><strong>3. 結果確認</strong><span>ダメージ量、割合、乱数、確定数を確認し、採用技や耐久調整の判断材料にできます。</span></div>
-  </div>
-  <div class="guide-links">
-    <a class="guide-link primary" href="move.html">クイック技ダメージへ</a>
-    <a class="guide-link" href="endure.html">耐久調整へ</a>
-    <a class="guide-link" href="pokemon.html">ポケモン登録へ</a>
-    <a class="guide-link" href="damage-calc-guide.html">計算ガイドを見る</a>
-  </div>
-</section>
-
 <div class="layout">
 <div class="main-content">
   <!-- DAMAGE -->
   <div class="panel active" id="tab-damage">
-    <div class="setup-entry">
-      <div class="setup-entry-head">
-        <div style="flex:1;min-width:220px;">
-          <div class="setup-entry-title">初期選択</div>
-          <div class="setup-entry-summary" id="damage-setup-summary">攻撃側・防御側・技をまとめて選んでから決定すると、その後は調整を変えるたびにダメージが自動更新されます。</div>
-          <div class="setup-entry-help">最初に3つまとめて確定 → その後は努力値・性格・ランク・特性・持ち物などを触るたびに反映します。</div>
+    <div class="calc-page-head">
+      <h1>ダメージ計算</h1>
+      <details class="calc-guide">
+        <summary>使い方</summary>
+          <div>
+            <p class="guide-text">ダメージ計算では、ポケモン、技、タイプ相性、性格補正、努力値、持ち物、特性、ランク補正などを入力し、実戦で想定されるダメージをまとめて確認できます。乱数の最小から最大までを見ながら、確定で倒せるか、耐えられるか、急所や道具の有無で結果が変わるかを比較するためのページです。</p>
+          </div>
+          <div class="guide-points">
+            <div class="guide-point"><strong>1. 初期選択</strong><span>攻撃側、防御側、技をまとめて選ぶと、その後の調整変更に合わせて結果が更新されます。</span></div>
+            <div class="guide-point"><strong>2. 条件調整</strong><span>努力値、性格、ランク、持ち物、特性などを変更し、実際の対戦で起こりやすい条件に近づけられます。</span></div>
+            <div class="guide-point"><strong>3. 結果確認</strong><span>ダメージ量、割合、乱数、確定数を確認し、採用技や耐久調整の判断材料にできます。</span></div>
+          </div>
+          <div class="guide-links">
+            <a class="guide-link primary" href="move.html">クイック技ダメージへ</a>
+            <a class="guide-link" href="endure.html">耐久調整へ</a>
+            <a class="guide-link" href="pokemon.html">ポケモン登録へ</a>
+            <a class="guide-link" href="damage-calc-guide.html">計算ガイドを見る</a>
+          </div>
+      </details>
+    </div>
+    <section class="setup-entry" aria-label="対面と技の選択">
+      <div class="matchup-fields">
+        <div class="matchup-field">
+          <div class="matchup-label"><label for="atk-search">攻撃側</label><button type="button" onclick="openPokemonPicker('atk')">一覧から選ぶ</button></div>
+          <div class="search-wrap">
+            <input class="search-input" id="atk-search" type="text" placeholder="名前を入力..." autocomplete="off">
+            <div class="dropdown" id="atk-drop"></div>
+          </div>
         </div>
-        <div class="setup-entry-actions">
-          <div class="setup-entry-status" id="damage-setup-status">未確定</div>
-          <button type="button" class="quick-action-btn" onclick="openDamageSetupModal()">攻撃側・防御側・技を選ぶ</button>
-          <button type="button" class="quick-action-btn" onclick="clearDamageSetupSelection()">選択をリセット</button>
+        <div class="matchup-field">
+          <div class="matchup-label"><label id="atk-label-move" for="atk-move-search">技</label></div>
+          <div class="search-wrap">
+            <input class="search-input" id="atk-move-search" type="text" placeholder="技名を入力..." autocomplete="off">
+            <div class="dropdown" id="atk-move-drop"></div>
+          </div>
+        </div>
+        <div class="matchup-field">
+          <div class="matchup-label"><label for="def-search">防御側</label><button type="button" onclick="openPokemonPicker('def')">一覧から選ぶ</button></div>
+          <div class="search-wrap">
+            <input class="search-input" id="def-search" type="text" placeholder="名前を入力..." autocomplete="off">
+            <div class="dropdown" id="def-drop"></div>
+          </div>
         </div>
       </div>
-    </div>
+      <div class="setup-entry-head">
+        <div class="matchup-status"><span id="damage-setup-status" class="setup-entry-status">選択中</span><span id="damage-setup-summary" class="setup-entry-summary">攻撃側・技・防御側を選んでください。</span></div>
+        <div class="setup-entry-actions">
+          <button type="button" class="quick-action-btn" onclick="openDamageSetupModal()">まとめて選ぶ</button>
+          <button type="button" class="quick-action-btn" onclick="smartSwapSides()">⇄ 攻防を入れ替え</button>
+          <button type="button" class="quick-action-btn" onclick="clearDamageSetupSelection()">リセット</button>
+        </div>
+      </div>
+      <div id="season-filter-wrap" style="display:none;margin-bottom:6px;">
+        <select id="global-season-filter" onchange="onSeasonFilterChange()" style="width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:4px 8px;font-size:10px;font-family:'Noto Sans JP',sans-serif;outline:none;">
+          <option value="">すべてのポケモン表示</option>
+        </select>
+      </div>
+    </section>
 
     <div class="calc-body">
     <div class="calc-input-col">
       <div class="mobile-calc-side-tabs" role="tablist" aria-label="攻撃側と防御側の切り替え">
-        <button type="button" class="mobile-calc-side-tab active" id="mobile-calc-tab-atk" onclick="setMobileCalcSide('atk')" aria-selected="true">攻撃側</button>
-        <button type="button" class="mobile-calc-side-tab" id="mobile-calc-tab-def" onclick="setMobileCalcSide('def')" aria-selected="false">防御側</button>
+        <button type="button" class="mobile-calc-side-tab active" role="tab" aria-controls="calc-panel-atk" id="mobile-calc-tab-atk" onclick="setMobileCalcSide('atk')" aria-selected="true">攻撃側</button>
+        <button type="button" class="mobile-calc-side-tab" role="tab" aria-controls="calc-panel-def" id="mobile-calc-tab-def" onclick="setMobileCalcSide('def')" aria-selected="false">防御側</button>
       </div>
     <div class="calc-grid">
 
-      <!-- 攻撃側 -->
-      <div class="card calc-side-card calc-side-atk mobile-active">
-        <div class="card-title">攻撃側</div>
-        <label>ポケモン検索</label>
-        <div id="season-filter-wrap" style="display:none;margin-bottom:6px;">
-  <select id="global-season-filter" onchange="onSeasonFilterChange()" style="width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:4px 8px;font-size:10px;font-family:'Noto Sans JP',sans-serif;outline:none;">
-    <option value="">すべてのポケモン表示</option>
-  </select>
-</div>
-<div class="search-wrap">
-          <input class="search-input" id="atk-search" type="text" placeholder="名前を入力..." autocomplete="off">
-          <div class="dropdown" id="atk-drop"></div>
+      <section class="card calc-side-card calc-side-atk mobile-active" id="calc-panel-atk" aria-label="攻撃側">
+        <h2 class="card-title">攻撃側</h2>
+        <div id="atk-settings" hidden>
+          <div class="poke-card" id="atk-card">
+            <div class="poke-no" id="atk-no"></div>
+            <div class="poke-name" id="atk-name"></div>
+            <div class="poke-types" id="atk-types"></div>
+            <div id="atk-abilities" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;"></div>
+            <div id="atk-mega-toggle" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;"></div>
+          </div>
+          <div class="calc-gear-grid">
+            <div>
+              <label id="atk-label-item" for="atk-item">持ち物</label>
+              <select id="atk-item">
+                <option value="none">なし</option>
+                <option value="hachimaki">こだわりハチマキ（攻撃×1.5）</option>
+                <option value="megane">こだわりメガネ（特攻×1.5）</option>
+                <option value="assaultvest">とつげきチョッキ（特防×1.5）</option>
+                <option value="inochi">いのちのたま ×1.3</option>
+                <option value="tatsujin">たつじんのおび ×1.2（抜群時）</option>
+                <option value="monoshiri">ものしりメガネ ×1.1（特殊）</option>
+                <option value="chikara">ちからハチマキ ×1.1（物理）</option>
+                <option value="metronome">メトロノーム（連続使用）</option>
+                <option value="denkidama">でんきだま ×2（ピカチュウ）</option>
+                <option value="juel">ジュエル ×1.3</option>
+                <option value="pangro">タイプ強化 1.2倍</option>
+                <option value="hone">ふとい骨 ×2（ポケモン限定）</option>
+              </select>
+            </div>
+            <div>
+              <label class="corr-item" for="atk-ability-search">特性</label>
+              <div style="position:relative;">
+                <input type="text" id="atk-ability-search" placeholder="特性名を検索..." autocomplete="off" style="width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:5px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;outline:none;" oninput="searchAbility('atk',this.value)">
+                <div id="atk-ability-drop" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--panel);border:1px solid var(--border2);max-height:160px;overflow-y:auto;"></div>
+              </div>
+              <input type="hidden" id="atk-ability" value="">
+              <div id="atk-ability-info" style="font-size:10px;color:var(--accent3);margin-top:3px;min-height:14px;"></div>
+            </div>
+          </div>
+          <div class="corr-section" id="atk-metronome-wrap" style="margin-top:8px;">
+            <div class="corr-section-title">メトロノーム補正</div>
+            <div class="corr-grid" style="grid-template-columns:minmax(0,1fr);">
+              <div>
+                <label class="corr-item" for="atk-metronome-count">同じ技の連続使用回数</label>
+                <select class="corr-select" id="atk-metronome-count">
+                  <option value="1">1回目：補正なし</option>
+                  <option value="2">2回目：×1.2</option>
+                  <option value="3">3回目：×1.4</option>
+                  <option value="4">4回目：×1.6</option>
+                  <option value="5">5回目：×1.8</option>
+                  <option value="6">6回目以降：×2.0</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="calc-training-grid">
+            <div>
+              <label id="atk-label-nature" for="atk-nature">性格</label>
+              <select id="atk-nature">
+                <option value="がんばりや">がんばりや（補正なし）</option>
+                <option value="さみしがり">さみしがり（攻撃↑ 防御↓）</option>
+                <option value="いじっぱり">いじっぱり（攻撃↑ 特攻↓）</option>
+                <option value="やんちゃ">やんちゃ（攻撃↑ 特防↓）</option>
+                <option value="ゆうかん">ゆうかん（攻撃↑ 素早↓）</option>
+                <option value="ずぶとい">ずぶとい（防御↑ 攻撃↓）</option>
+                <option value="わんぱく">わんぱく（防御↑ 特攻↓）</option>
+                <option value="のうてんき">のうてんき（防御↑ 特防↓）</option>
+                <option value="のんき">のんき（防御↑ 素早↓）</option>
+                <option value="ひかえめ">ひかえめ（特攻↑ 攻撃↓）</option>
+                <option value="おっとり">おっとり（特攻↑ 防御↓）</option>
+                <option value="うっかりや">うっかりや（特攻↑ 特防↓）</option>
+                <option value="れいせい">れいせい（特攻↑ 素早↓）</option>
+                <option value="おだやか">おだやか（特防↑ 攻撃↓）</option>
+                <option value="おとなしい">おとなしい（特防↑ 防御↓）</option>
+                <option value="しんちょう">しんちょう（特防↑ 特攻↓）</option>
+                <option value="なまいき">なまいき（特防↑ 素早↓）</option>
+                <option value="おくびょう">おくびょう（素早↑ 攻撃↓）</option>
+                <option value="せっかち">せっかち（素早↑ 防御↓）</option>
+                <option value="ようき">ようき（素早↑ 特攻↓）</option>
+                <option value="むじゃき">むじゃき（素早↑ 特防↓）</option>
+              </select>
+            </div>
+            <div>
+              <label id="atk-label-lv" for="atk-lv">レベル</label>
+              <input type="number" id="atk-lv" value="50" min="1" max="100">
+            </div>
+          </div>
+          <div class="calc-stats" id="atk-primary-stats">
+            <div class="calc-stat" data-stat="atk">
+              <div class="stat-heading">
+                <label id="atk-label-ev-atk" for="atk-ev-atk">努力値（こうげき）</label>
+                <span>実数値 <span class="real-stat-val" id="atk-stat-atk">—</span></span>
+              </div>
+              <div class="slider-row">
+                <div class="slider-header"><span class="slider-label">配分</span><span class="slider-val" id="atk-ev-atk-disp">0</span></div>
+                <div class="slider-inputs">
+                  <input type="range" id="atk-ev-atk-range" min="0" max="32" step="1" value="0" aria-label="攻撃側 努力値（こうげき） スライダー">
+                  <input type="number" id="atk-ev-atk" min="0" max="32" value="0" aria-label="攻撃側 努力値（こうげき）">
+                    <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-atk',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-atk','max')">MAX</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="calc-stat" data-stat="spa">
+              <div class="stat-heading">
+                <label id="atk-label-ev-spa" for="atk-ev-spa">努力値（とくこう）</label>
+                <span>実数値 <span class="real-stat-val" id="atk-stat-spa">—</span></span>
+              </div>
+              <div class="slider-row">
+                <div class="slider-header"><span class="slider-label">配分</span><span class="slider-val" id="atk-ev-spa-disp">0</span></div>
+                <div class="slider-inputs">
+                  <input type="range" id="atk-ev-spa-range" min="0" max="32" step="1" value="0" aria-label="攻撃側 努力値（とくこう） スライダー">
+                  <input type="number" id="atk-ev-spa" min="0" max="32" value="0" aria-label="攻撃側 努力値（とくこう）">
+                    <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-spa',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-spa','max')">MAX</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="calc-stat" data-stat="def">
+              <div class="stat-heading">
+                <label id="atk-label-ev-def" for="atk-ev-def">努力値（ぼうぎょ）</label>
+                <span>実数値 <span class="real-stat-val" id="atk-stat-def">—</span></span>
+              </div>
+              <div class="slider-row">
+                <div class="slider-header"><span class="slider-label">配分</span><span class="slider-val" id="atk-ev-def-disp">0</span></div>
+                <div class="slider-inputs">
+                  <input type="range" id="atk-ev-def-range" min="0" max="32" step="1" value="0" aria-label="攻撃側 努力値（ぼうぎょ） スライダー">
+                  <input type="number" id="atk-ev-def" min="0" max="32" value="0" aria-label="攻撃側 努力値（ぼうぎょ）">
+                    <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-def',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-def','max')">MAX</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <details class="calc-details" id="atk-other-stats-wrap" hidden>
+            <summary>その他の能力</summary>
+            <div class="calc-stats" id="atk-other-stats"></div>
+          </details>
+          <details class="calc-details calc-conditions">
+            <summary>天候・フィールド・ランク<span class="condition-summary" id="atk-condition-summary">補正なし</span></summary>
+            <div class="corr-section" id="atk-corr-main">
+              <div class="corr-section-title">天候・フィールド・味方の補正</div>
+              <div class="corr-grid">
+                <div>
+                  <label class="corr-item" for="atk-ally-ability">味方特性</label>
+                  <select class="corr-select" id="atk-ally-ability">
+                    <option value="1">なし ×1.0</option>
+                    <option value="1.3_battery">バッテリー（特殊） ×1.3</option>
+                    <option value="1.5_steel">はがねのせいしん（はがね） ×1.5</option>
+                    <option value="0.75_waza">わざわいのつるぎ（ぼうぎょ÷0.75） ×0.75</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="corr-item" for="atk-weather">天候</label>
+                  <select class="corr-select" id="atk-weather">
+                    <option value="">なし</option>
+                    <option value="sunny">にほんばれ（晴れ）</option>
+                    <option value="rain">あめ</option>
+                    <option value="sand">すなあらし</option>
+                    <option value="snow">ゆき</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="corr-item" for="atk-field">フィールド</label>
+                  <select class="corr-select" id="atk-field">
+                    <option value="">なし</option>
+                    <option value="electric">エレキフィールド</option>
+                    <option value="grassy">グラスフィールド</option>
+                    <option value="psychic">サイコフィールド</option>
+                    <option value="misty">ミストフィールド</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="corr-item" for="atk-other">手助け・その他</label>
+                  <select class="corr-select" id="atk-other">
+                    <option value="1">なし ×1.0</option>
+                    <option value="1.5_help">てだすけ ×1.5</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="corr-item" for="atk-burn">火傷</label>
+                  <select class="corr-select" id="atk-burn">
+                    <option value="1">なし ×1.0</option>
+                    <option value="0.5">火傷あり ×0.5（物理技）</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="corr-item" for="atk-fainted-last-respects">味方の倒れた数（おはかまいり用）</label>
+                  <select class="corr-select" id="atk-fainted-last-respects">
+                    <option value="0">0体（威力50）</option>
+                    <option value="1">1体（威力100）</option>
+                    <option value="2">2体（威力150）</option>
+                    <option value="3">3体（威力200）</option>
+                    <option value="4">4体（威力250）</option>
+                    <option value="5">5体（威力300）</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="corr-item" for="atk-fainted-supreme">味方の倒れた数（そうだいしょう用）</label>
+                  <select class="corr-select" id="atk-fainted-supreme">
+                    <option value="0">0体（×1.0）</option>
+                    <option value="1">1体（×1.1）</option>
+                    <option value="2">2体（×1.2）</option>
+                    <option value="3">3体（×1.3）</option>
+                    <option value="4">4体（×1.4）</option>
+                    <option value="5">5体（×1.5）</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="corr-section" id="atk-corr-rank" style="margin-top:8px;">
+              <div class="corr-section-title">攻撃 / 特攻ランク補正</div>
+              <div class="rank-ctrl">
+                <span style="font-size:10px;color:var(--text2);flex-shrink:0;">ランク</span>
+                <button type="button" class="rank-btn" onclick="changeRank('atk-rank',-1)">−</button>
+                <span class="rank-val" id="atk-rank-disp" style="color:var(--accent3);">±0</span>
+                <button type="button" class="rank-btn" onclick="changeRank('atk-rank',1)">＋</button>
+                <input type="hidden" id="atk-rank" data-condition="攻撃ランク" value="0">
+              </div>
+            </div>
+            <div class="corr-section" id="atk-corr-extra-rank" style="margin-top:8px;">
+              <div class="corr-section-title">追加ランク（アシストパワー / つけあがる / ボディプレス用）</div>
+              <div class="corr-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                <div>
+                  <label class="corr-item">防御ランク</label>
+                  <input id="atk-extra-rank-def" data-condition="防御ランク" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
+                </div>
+                <div>
+                  <label class="corr-item">特防ランク</label>
+                  <input id="atk-extra-rank-spd" data-condition="特防ランク" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
+                </div>
+                <div>
+                  <label class="corr-item">素早さランク</label>
+                  <input id="atk-extra-rank-spe" data-condition="素早さランク" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
+                </div>
+                <div>
+                  <label class="corr-item">命中ランク</label>
+                  <input id="atk-extra-rank-acc" data-condition="命中ランク" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
+                </div>
+                <div>
+                  <label class="corr-item">回避ランク</label>
+                  <input id="atk-extra-rank-eva" data-condition="回避ランク" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
+                </div>
+              </div>
+              <div style="font-size:10px;color:var(--text2);margin-top:6px;">※ アシストパワー / つけあがる は、攻撃/特攻ランク + ここで入力した正のランクを合計して威力を計算します。ボディプレスは防御ランクを使用します。</div>
+            </div>
+            <div class="corr-section" id="atk-corr-hp-pct" style="margin-top:8px;">
+              <div class="corr-section-title">攻撃側 残HP（きしかいせい / じたばた用）</div>
+              <div class="slider-row">
+                <div class="slider-header"><span class="slider-label">残HP%</span><span class="slider-val" id="atk-current-hp-pct-disp">100</span></div>
+                <div class="slider-inputs">
+                  <input type="range" id="atk-current-hp-pct-range" min="0" max="100" step="0.1" value="100">
+                  <input type="number" id="atk-current-hp-pct" data-condition="残HP" data-condition-default="100" min="0" max="100" step="0.1" value="100">
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="calc-details">
+            <summary>ゲームモード・個体値・種族値</summary>
+            <div id="atk-gamemode-wrap" style="display:flex;gap:6px;margin-bottom:10px;align-items:center;">
+              <span style="font-size:10px;color:var(--text2);letter-spacing:1px;">ゲームモード:</span>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="radio" name="atk-game-mode" id="atk-mode-classic" value="classic" onchange="onAtkModeChange()">
+                <span style="font-size:11px;color:var(--text);">従来作（最大252）</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="radio" name="atk-game-mode" id="atk-mode-champions" value="champions" checked onchange="onAtkModeChange()">
+                <span style="font-size:11px;color:var(--accent3);">Champions（最大32）</span>
+              </label>
+            </div>
+            <label id="atk-label-iv" for="atk-iv">個体値（0〜31）</label>
+            <div class="slider-row">
+              <div class="slider-header"><span class="slider-label">個体値</span><span class="slider-val" id="atk-iv-disp">31</span></div>
+              <div class="slider-inputs">
+                <input type="range" id="atk-iv-range" min="0" max="31" value="31">
+                <input type="number" id="atk-iv" min="0" max="31" value="31">
+              </div>
+            </div>
+            <div id="atk-basestats"></div>
+          </details>
+          <div class="corr-section" id="atk-ranking-panel" style="margin-top:8px;">
+            <div class="corr-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span>ランキング確認</span>
+              <button type="button" class="quick-action-btn" id="atk-ranking-toggle" onclick="toggleCalcRankingPanel('atk')">開く</button>
+            </div>
+            <div id="atk-ranking-status" class="quick-note">ポケモンを選ぶと、上位の性格・努力値をここで確認できます。</div>
+            <div id="atk-ranking-body" style="display:none;margin-top:8px;"></div>
+          </div>
         </div>
-        <div class="quick-action-row">
-          <button type="button" class="quick-action-btn" onclick="openPokemonPicker('atk')">一覧から選ぶ</button>
-        </div>
-        <div class="corr-section" id="atk-reg-select-wrap" style="margin-bottom:10px;">
-          <div class="corr-section-title">ポケモン登録から選ぶ</div>
+        <details class="calc-details calc-registered" id="atk-reg-select-wrap">
+          <summary>登録ポケモンから選ぶ</summary>
           <div id="atk-reg-buttons" class="quick-chip-wrap"></div>
-        </div>
-        <div class="poke-card" id="atk-card">
-          <div class="poke-no" id="atk-no"></div>
-          <div class="poke-name" id="atk-name"></div>
-          <div class="poke-types" id="atk-types"></div>
-          <div id="atk-basestats"></div>
-          <div id="atk-abilities" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;"></div>
-          <div id="atk-mega-toggle" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;"></div>
-        </div>
-        <div class="corr-section" id="atk-ranking-panel" style="margin-top:8px;">
-          <div class="corr-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span>ランキング確認</span>
-            <button type="button" class="quick-action-btn" id="atk-ranking-toggle" onclick="toggleCalcRankingPanel('atk')">開く</button>
-          </div>
-          <div id="atk-ranking-status" class="quick-note">ポケモンを選ぶと、上位の性格・努力値をここで確認できます。</div>
-          <div id="atk-ranking-body" style="display:none;margin-top:8px;"></div>
-        </div>
-
-        <label id="atk-label-lv">レベル</label>
-        <input type="number" id="atk-lv" value="50" min="1" max="100">
-
-        <label id="atk-label-nature">性格</label>
-        <select id="atk-nature">
-            <option value="がんばりや">がんばりや（補正なし）</option>
-            <option value="さみしがり">さみしがり（攻撃↑ 防御↓）</option>
-            <option value="いじっぱり">いじっぱり（攻撃↑ 特攻↓）</option>
-            <option value="やんちゃ">やんちゃ（攻撃↑ 特防↓）</option>
-            <option value="ゆうかん">ゆうかん（攻撃↑ 素早↓）</option>
-            <option value="ずぶとい">ずぶとい（防御↑ 攻撃↓）</option>
-            <option value="わんぱく">わんぱく（防御↑ 特攻↓）</option>
-            <option value="のうてんき">のうてんき（防御↑ 特防↓）</option>
-            <option value="のんき">のんき（防御↑ 素早↓）</option>
-            <option value="ひかえめ">ひかえめ（特攻↑ 攻撃↓）</option>
-            <option value="おっとり">おっとり（特攻↑ 防御↓）</option>
-            <option value="うっかりや">うっかりや（特攻↑ 特防↓）</option>
-            <option value="れいせい">れいせい（特攻↑ 素早↓）</option>
-            <option value="おだやか">おだやか（特防↑ 攻撃↓）</option>
-            <option value="おとなしい">おとなしい（特防↑ 防御↓）</option>
-            <option value="しんちょう">しんちょう（特防↑ 特攻↓）</option>
-            <option value="なまいき">なまいき（特防↑ 素早↓）</option>
-            <option value="おくびょう">おくびょう（素早↑ 攻撃↓）</option>
-            <option value="せっかち">せっかち（素早↑ 防御↓）</option>
-            <option value="ようき">ようき（素早↑ 特攻↓）</option>
-            <option value="むじゃき">むじゃき（素早↑ 特防↓）</option>
-          </select>
-
-        <label id="atk-label-iv">個体値（0〜31）</label>
-        <div class="slider-row">
-          <div class="slider-header"><span class="slider-label">個体値</span><span class="slider-val" id="atk-iv-disp">31</span></div>
-          <div class="slider-inputs">
-            <input type="range" id="atk-iv-range" min="0" max="31" value="31">
-            <input type="number" id="atk-iv" min="0" max="31" value="31">
-          </div>
-        </div>
-
-        <!-- ゲームモード選択 -->
-        <div id="atk-gamemode-wrap" style="display:flex;gap:6px;margin-bottom:10px;align-items:center;">
-          <span style="font-size:10px;color:var(--text2);letter-spacing:1px;">ゲームモード:</span>
-          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="radio" name="atk-game-mode" id="atk-mode-classic" value="classic" onchange="onAtkModeChange()">
-            <span style="font-size:11px;color:var(--text);">従来作（最大252）</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="radio" name="atk-game-mode" id="atk-mode-champions" value="champions" checked onchange="onAtkModeChange()">
-            <span style="font-size:11px;color:var(--accent3);">Champions（最大32）</span>
-          </label>
-        </div>
-        <label id="atk-label-ev-atk">努力値（こうげき）</label>
-        <div class="slider-row">
-          <div class="slider-header"><span class="slider-label">努力値</span><span class="slider-val" id="atk-ev-atk-disp">0</span></div>
-          <div class="slider-inputs">
-            <input type="range" id="atk-ev-atk-range" min="0" max="32" step="1" value="0">
-            <input type="number" id="atk-ev-atk" min="0" max="32" value="0">
-              <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-atk',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-atk','max')">MAX</button></div>
-          </div>
-        </div>
-
-        <label id="atk-label-ev-def">努力値（ぼうぎょ）</label>
-        <div class="slider-row">
-          <div class="slider-header"><span class="slider-label">努力値</span><span class="slider-val" id="atk-ev-def-disp">0</span></div>
-          <div class="slider-inputs">
-            <input type="range" id="atk-ev-def-range" min="0" max="32" step="1" value="0">
-            <input type="number" id="atk-ev-def" min="0" max="32" value="0">
-              <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-def',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-def','max')">MAX</button></div>
-          </div>
-        </div>
-
-        <label id="atk-label-ev-spa">努力値（とくこう）</label>
-        <div class="slider-row">
-          <div class="slider-header"><span class="slider-label">努力値</span><span class="slider-val" id="atk-ev-spa-disp">0</span></div>
-          <div class="slider-inputs">
-            <input type="range" id="atk-ev-spa-range" min="0" max="32" step="1" value="0">
-            <input type="number" id="atk-ev-spa" min="0" max="32" value="0">
-              <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-spa',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('atk-ev-spa','max')">MAX</button></div>
-          </div>
-        </div>
-
-        <div class="real-stat-box">
-          <div class="real-stat-row">
-            <span class="real-stat-label">こうげき</span>
-            <span class="real-stat-val" id="atk-stat-atk">—</span>
-            <span class="real-stat-note">物理技で参照</span>
-          </div>
-          <div class="real-stat-row">
-            <span class="real-stat-label">ぼうぎょ</span>
-            <span class="real-stat-val" id="atk-stat-def">—</span>
-            <span class="real-stat-note">ボディプレスで参照</span>
-          </div>
-          <div class="real-stat-row">
-            <span class="real-stat-label">とくこう</span>
-            <span class="real-stat-val" id="atk-stat-spa">—</span>
-            <span class="real-stat-note">特殊技で参照</span>
-          </div>
-        </div>
-
-        <div class="corr-section" id="atk-corr-hp-pct" style="margin-top:8px;">
-          <div class="corr-section-title">攻撃側 残HP（きしかいせい / じたばた用）</div>
-          <div class="slider-row">
-            <div class="slider-header"><span class="slider-label">残HP%</span><span class="slider-val" id="atk-current-hp-pct-disp">100</span></div>
-            <div class="slider-inputs">
-              <input type="range" id="atk-current-hp-pct-range" min="0" max="100" step="0.1" value="100">
-              <input type="number" id="atk-current-hp-pct" min="0" max="100" step="0.1" value="100">
-            </div>
-          </div>
-        </div>
-
-        <div class="corr-section" id="atk-corr-rank" style="margin-top:8px;">
-          <div class="corr-section-title">攻撃 / 特攻ランク補正</div>
-          <div class="rank-ctrl">
-            <span style="font-size:10px;color:var(--text2);flex-shrink:0;">ランク</span>
-            <button type="button" class="rank-btn" onclick="changeRank('atk-rank',-1)">−</button>
-            <span class="rank-val" id="atk-rank-disp" style="color:var(--accent3);">±0</span>
-            <button type="button" class="rank-btn" onclick="changeRank('atk-rank',1)">＋</button>
-            <input type="hidden" id="atk-rank" value="0">
-          </div>
-        </div>
-
-        <div class="corr-section" id="atk-corr-extra-rank" style="margin-top:8px;">
-          <div class="corr-section-title">追加ランク（アシストパワー / つけあがる / ボディプレス用）</div>
-          <div class="corr-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-            <div>
-              <label class="corr-item">防御ランク</label>
-              <input id="atk-extra-rank-def" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
-            </div>
-            <div>
-              <label class="corr-item">特防ランク</label>
-              <input id="atk-extra-rank-spd" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
-            </div>
-            <div>
-              <label class="corr-item">素早さランク</label>
-              <input id="atk-extra-rank-spe" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
-            </div>
-            <div>
-              <label class="corr-item">命中ランク</label>
-              <input id="atk-extra-rank-acc" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
-            </div>
-            <div>
-              <label class="corr-item">回避ランク</label>
-              <input id="atk-extra-rank-eva" type="number" min="-6" max="6" step="1" value="0" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:4px 6px;font-family:'Noto Sans JP',sans-serif;font-size:10px;outline:none;">
-            </div>
-          </div>
-          <div style="font-size:10px;color:var(--text2);margin-top:6px;">※ アシストパワー / つけあがる は、攻撃/特攻ランク + ここで入力した正のランクを合計して威力を計算します。ボディプレスは防御ランクを使用します。</div>
-        </div>
-
-        <label id="atk-label-move" style="margin-top:10px;">技検索</label>
-        <div class="search-wrap">
-          <input class="search-input" id="atk-move-search" type="text" placeholder="技名を入力..." autocomplete="off">
-          <div class="dropdown" id="atk-move-drop"></div>
-        </div>
-        <div id="atk-move-quick" class="quick-chip-wrap"></div>
-        <div class="quick-note" id="atk-move-quick-note">ポケモンを選ぶと、判明している技をここからすぐ選べます。</div>
+        </details>
+        <details class="calc-details calc-move-candidates" id="move-candidates" hidden>
+          <summary>技候補・技の詳細</summary>
+          <div id="atk-move-quick" class="quick-chip-wrap"></div>
+          <div class="quick-note" id="atk-move-quick-note">ポケモンを選ぶと、判明している技をここからすぐ選べます。</div>
+          <div id="atk-move-info" style="display:none;background:var(--bg2);border:1px solid var(--border2);padding:8px 10px;margin-top:4px;font-size:11px;color:var(--text3);line-height:1.7;"></div>
+        </details>
         <input type="hidden" id="atk-move-pow" value="">
         <input type="hidden" id="atk-move-type" value="">
         <input type="hidden" id="atk-move-cat" value="">
         <input type="hidden" id="atk-move-hits" value="">
         <input type="hidden" id="atk-move-notes" value="">
         <input type="hidden" id="atk-move-crit" value="">
-        <div id="atk-move-info" style="display:none;background:var(--bg2);border:1px solid var(--border2);padding:8px 10px;margin-top:4px;font-size:11px;color:var(--text3);line-height:1.7;"></div>
-
-        <label id="atk-label-item">持ち物</label>
-        <select id="atk-item">
-          <option value="none">なし</option>
-          <option value="hachimaki">こだわりハチマキ ×1.5（物理）</option>
-          <option value="megane">こだわりメガネ ×1.5（特殊）</option>
-          <option value="inochi">いのちのたま ×1.3</option>
-          <option value="tatsujin">たつじんのおび ×1.2（抜群時）</option>
-          <option value="monoshiri">ものしりメガネ ×1.1（特殊）</option>
-          <option value="chikara">ちからハチマキ ×1.1（物理）</option>
-          <option value="metronome">メトロノーム（連続使用）</option>
-          <option value="denkidama">でんきだま ×2（ピカチュウ）</option>
-          <option value="juel">ジュエル ×1.3</option>
-          <option value="pangro">タイプ強化 1.2倍</option>
-          <option value="hone">ふとい骨 ×2（ポケモン限定）</option>
-          <option value="none">なし</option>
-        </select>
-        <div class="corr-section" id="atk-metronome-wrap" style="margin-top:8px;">
-          <div class="corr-section-title">メトロノーム補正</div>
-          <div class="corr-grid" style="grid-template-columns:minmax(0,1fr);">
-            <div>
-              <label class="corr-item">同じ技の連続使用回数</label>
-              <select class="corr-select" id="atk-metronome-count">
-                <option value="1">1回目：補正なし</option>
-                <option value="2">2回目：×1.2</option>
-                <option value="3">3回目：×1.4</option>
-                <option value="4">4回目：×1.6</option>
-                <option value="5">5回目：×1.8</option>
-                <option value="6">6回目以降：×2.0</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="corr-section" id="atk-corr-main">
-          <div class="corr-section-title">攻撃側 補正</div>
-          <div class="corr-grid">
-            <div>
-              <label class="corr-item">特性（攻撃側）</label>
-              <div style="position:relative;">
-                <input type="text" id="atk-ability-search" placeholder="特性名を検索..." autocomplete="off"
-                  style="width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:5px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;outline:none;"
-                  oninput="searchAbility('atk',this.value)">
-                <div id="atk-ability-drop" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--panel);border:1px solid var(--border2);max-height:160px;overflow-y:auto;"></div>
-              </div>
-              <input type="hidden" id="atk-ability" value="">
-              <div id="atk-ability-info" style="font-size:10px;color:var(--accent3);margin-top:3px;min-height:14px;"></div>
-            </div>
-            <div>
-              <label class="corr-item">味方特性</label>
-              <select class="corr-select" id="atk-ally-ability">
-                <option value="1">なし ×1.0</option>
-                <option value="1.3_battery">バッテリー（特殊） ×1.3</option>
-                <option value="1.5_steel">はがねのせいしん（はがね） ×1.5</option>
-                <option value="0.75_waza">わざわいのつるぎ（ぼうぎょ÷0.75） ×0.75</option>
-              </select>
-            </div>
-            <div>
-              <label class="corr-item">天候</label>
-              <select class="corr-select" id="atk-weather">
-                <option value="">なし</option>
-                <option value="sunny">にほんばれ（晴れ）</option>
-                <option value="rain">あめ</option>
-                <option value="sand">すなあらし</option>
-                <option value="snow">ゆき</option>
-              </select>
-            </div>
-            <div>
-              <label class="corr-item">フィールド</label>
-              <select class="corr-select" id="atk-field">
-                <option value="">なし</option>
-                <option value="electric">エレキフィールド</option>
-                <option value="grassy">グラスフィールド</option>
-                <option value="psychic">サイコフィールド</option>
-                <option value="misty">ミストフィールド</option>
-              </select>
-            </div>
-            <div>
-              <label class="corr-item">手助け・その他</label>
-              <select class="corr-select" id="atk-other">
-                <option value="1">なし ×1.0</option>
-                <option value="1.5_help">てだすけ ×1.5</option>
-              </select>
-            </div>
-            <div>
-              <label class="corr-item">火傷</label>
-              <select class="corr-select" id="atk-burn">
-                <option value="1">なし ×1.0</option>
-                <option value="0.5">火傷あり ×0.5（物理技）</option>
-              </select>
-            </div>
-            <div>
-              <label class="corr-item">味方の倒れた数（おはかまいり用）</label>
-              <select class="corr-select" id="atk-fainted-last-respects">
-                <option value="0">0体（威力50）</option>
-                <option value="1">1体（威力100）</option>
-                <option value="2">2体（威力150）</option>
-                <option value="3">3体（威力200）</option>
-                <option value="4">4体（威力250）</option>
-                <option value="5">5体（威力300）</option>
-              </select>
-            </div>
-            <div>
-              <label class="corr-item">味方の倒れた数（そうだいしょう用）</label>
-              <select class="corr-select" id="atk-fainted-supreme">
-                <option value="0">0体（×1.0）</option>
-                <option value="1">1体（×1.1）</option>
-                <option value="2">2体（×1.2）</option>
-                <option value="3">3体（×1.3）</option>
-                <option value="4">4体（×1.4）</option>
-                <option value="5">5体（×1.5）</option>
-              </select>
-            </div>
-          </div>
-        </div>
         <div class="mobile-side-switch-row">
           <button type="button" class="mobile-side-switch-btn" onclick="setMobileCalcSide('def')">防御側へ移動</button>
         </div>
-      </div>
+      </section>
 
-      <div class="vs-mid"><button type="button" class="swap-btn" onclick="smartSwapSides()">⇄ 攻防を入れ替え</button></div>
-
-      <!-- 防御側 -->
-      <div class="card calc-side-card calc-side-def">
-        <div class="card-title">防御側</div>
-        <label>ポケモン検索</label>
-        <div class="search-wrap">
-          <input class="search-input" id="def-search" type="text" placeholder="名前を入力..." autocomplete="off">
-          <div class="dropdown" id="def-drop"></div>
-        </div>
-        <div class="quick-action-row">
-          <button type="button" class="quick-action-btn" onclick="openPokemonPicker('def')">一覧から選ぶ</button>
-        </div>
-        <div class="corr-section" id="def-reg-select-wrap" style="margin-bottom:10px;">
-          <div class="corr-section-title">ポケモン登録から選ぶ</div>
-          <div id="def-reg-buttons" class="quick-chip-wrap"></div>
-        </div>
-        <div class="poke-card" id="def-card">
-          <div class="poke-no" id="def-no"></div>
-          <div class="poke-name" id="def-name"></div>
-          <div class="poke-types" id="def-types"></div>
-          <div id="def-basestats"></div>
-          <div id="def-abilities" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;"></div>
-          <div id="def-mega-toggle" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;"></div>
-        </div>
-        <div class="corr-section" id="def-ranking-panel" style="margin-top:8px;">
-          <div class="corr-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span>ランキング確認</span>
-            <button type="button" class="quick-action-btn" id="def-ranking-toggle" onclick="toggleCalcRankingPanel('def')">開く</button>
+      <section class="card calc-side-card calc-side-def" id="calc-panel-def" aria-label="防御側">
+        <h2 class="card-title">防御側</h2>
+        <div id="def-settings" hidden>
+          <div class="poke-card" id="def-card">
+            <div class="poke-no" id="def-no"></div>
+            <div class="poke-name" id="def-name"></div>
+            <div class="poke-types" id="def-types"></div>
+            <div id="def-abilities" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;"></div>
+            <div id="def-mega-toggle" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;"></div>
           </div>
-          <div id="def-ranking-status" class="quick-note">ポケモンを選ぶと、上位の性格・努力値をここで確認できます。</div>
-          <div id="def-ranking-body" style="display:none;margin-top:8px;"></div>
-        </div>
-
-        <label id="def-label-lv">レベル</label>
-        <input type="number" id="def-lv" value="50" min="1" max="100">
-
-        <label id="def-label-nature">性格</label>
-        <select id="def-nature">
-            <option value="がんばりや">がんばりや（補正なし）</option>
-            <option value="さみしがり">さみしがり（攻撃↑ 防御↓）</option>
-            <option value="いじっぱり">いじっぱり（攻撃↑ 特攻↓）</option>
-            <option value="やんちゃ">やんちゃ（攻撃↑ 特防↓）</option>
-            <option value="ゆうかん">ゆうかん（攻撃↑ 素早↓）</option>
-            <option value="ずぶとい">ずぶとい（防御↑ 攻撃↓）</option>
-            <option value="わんぱく">わんぱく（防御↑ 特攻↓）</option>
-            <option value="のうてんき">のうてんき（防御↑ 特防↓）</option>
-            <option value="のんき">のんき（防御↑ 素早↓）</option>
-            <option value="ひかえめ">ひかえめ（特攻↑ 攻撃↓）</option>
-            <option value="おっとり">おっとり（特攻↑ 防御↓）</option>
-            <option value="うっかりや">うっかりや（特攻↑ 特防↓）</option>
-            <option value="れいせい">れいせい（特攻↑ 素早↓）</option>
-            <option value="おだやか">おだやか（特防↑ 攻撃↓）</option>
-            <option value="おとなしい">おとなしい（特防↑ 防御↓）</option>
-            <option value="しんちょう">しんちょう（特防↑ 特攻↓）</option>
-            <option value="なまいき">なまいき（特防↑ 素早↓）</option>
-            <option value="おくびょう">おくびょう（素早↑ 攻撃↓）</option>
-            <option value="せっかち">せっかち（素早↑ 防御↓）</option>
-            <option value="ようき">ようき（素早↑ 特攻↓）</option>
-            <option value="むじゃき">むじゃき（素早↑ 特防↓）</option>
-          </select>
-
-        <label>個体値（0〜31）</label>
-        <div class="slider-row">
-          <div class="slider-header"><span class="slider-label">個体値</span><span class="slider-val" id="def-iv-disp">31</span></div>
-          <div class="slider-inputs">
-            <input type="range" id="def-iv-range" min="0" max="31" value="31">
-            <input type="number" id="def-iv" min="0" max="31" value="31">
-          </div>
-        </div>
-
-        <!-- ゲームモード選択 -->
-        <div id="def-gamemode-wrap" style="display:flex;gap:6px;margin-bottom:10px;align-items:center;">
-          <span style="font-size:10px;color:var(--text2);letter-spacing:1px;">ゲームモード:</span>
-          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="radio" name="def-game-mode" id="def-mode-classic" value="classic" onchange="onDefModeChange()">
-            <span style="font-size:11px;color:var(--text);">従来作（最大252）</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="radio" name="def-game-mode" id="def-mode-champions" value="champions" checked onchange="onDefModeChange()">
-            <span style="font-size:11px;color:var(--accent3);">Champions（最大32）</span>
-          </label>
-        </div>
-        <label id="def-label-ev-hp">努力値（HP）</label>
-        <div class="slider-row">
-          <div class="slider-header"><span class="slider-label">努力値</span><span class="slider-val" id="def-ev-hp-disp">0</span></div>
-          <div class="slider-inputs">
-            <input type="range" id="def-ev-hp-range" min="0" max="32" step="1" value="0">
-            <input type="number" id="def-ev-hp" min="0" max="32" value="0">
-              <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-hp',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-hp','max')">MAX</button></div>
-          </div>
-        </div>
-
-        <label id="def-label-ev-atk">努力値（こうげき・イカサマ用）</label>
-        <div class="slider-row">
-          <div class="slider-header"><span class="slider-label">努力値</span><span class="slider-val" id="def-ev-atk-disp">0</span></div>
-          <div class="slider-inputs">
-            <input type="range" id="def-ev-atk-range" min="0" max="32" step="1" value="0">
-            <input type="number" id="def-ev-atk" min="0" max="32" value="0">
-              <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-atk',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-atk','max')">MAX</button></div>
-          </div>
-        </div>
-
-        <label id="def-label-ev-def">努力値（ぼうぎょ）</label>
-        <div class="slider-row">
-          <div class="slider-header"><span class="slider-label">努力値</span><span class="slider-val" id="def-ev-def-disp">0</span></div>
-          <div class="slider-inputs">
-            <input type="range" id="def-ev-def-range" min="0" max="32" step="1" value="0">
-            <input type="number" id="def-ev-def" min="0" max="32" value="0">
-              <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-def',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-def','max')">MAX</button></div>
-          </div>
-        </div>
-
-        <label id="def-label-ev-spd">努力値（とくぼう）</label>
-        <div class="slider-row">
-          <div class="slider-header"><span class="slider-label">努力値</span><span class="slider-val" id="def-ev-spd-disp">0</span></div>
-          <div class="slider-inputs">
-            <input type="range" id="def-ev-spd-range" min="0" max="32" step="1" value="0">
-            <input type="number" id="def-ev-spd" min="0" max="32" value="0">
-              <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-spd',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-spd','max')">MAX</button></div>
-          </div>
-        </div>
-
-        <div class="real-stat-box">
-          <div class="real-stat-row">
-            <span class="real-stat-label">HP</span>
-            <span class="real-stat-val" id="def-stat-hp">—</span>
-            <span class="real-stat-note"></span>
-          </div>
-          <div class="real-stat-row">
-            <span class="real-stat-label">こうげき</span>
-            <span class="real-stat-val" id="def-stat-atk">—</span>
-            <span class="real-stat-note">イカサマで参照</span>
-          </div>
-          <div class="real-stat-row">
-            <span class="real-stat-label">ぼうぎょ</span>
-            <span class="real-stat-val" id="def-stat-def">—</span>
-            <span class="real-stat-note">物理技で参照</span>
-          </div>
-          <div class="real-stat-row">
-            <span class="real-stat-label">とくぼう</span>
-            <span class="real-stat-val" id="def-stat-spd">—</span>
-            <span class="real-stat-note">特殊技で参照</span>
-          </div>
-        </div>
-
-        <div class="corr-section" id="def-corr-rank" style="margin-top:8px;">
-          <div class="corr-section-title">防御側 ランク補正</div>
-          <div class="rank-ctrl" style="margin-bottom:8px;">
-            <span style="font-size:10px;color:var(--text2);flex-shrink:0;">防御/特防</span>
-            <button type="button" class="rank-btn" onclick="changeRank('def-rank',-1)">−</button>
-            <span class="rank-val" id="def-rank-disp" style="color:var(--accent2);">±0</span>
-            <button type="button" class="rank-btn" onclick="changeRank('def-rank',1)">＋</button>
-            <input type="hidden" id="def-rank" value="0">
-          </div>
-          <div class="rank-ctrl">
-            <span style="font-size:10px;color:var(--text2);flex-shrink:0;">攻撃（イカサマ）</span>
-            <button type="button" class="rank-btn" onclick="changeRank('def-atk-rank',-1)">−</button>
-            <span class="rank-val" id="def-atk-rank-disp" style="color:var(--accent2);">±0</span>
-            <button type="button" class="rank-btn" onclick="changeRank('def-atk-rank',1)">＋</button>
-            <input type="hidden" id="def-atk-rank" value="0">
-          </div>
-        </div>
-
-        <div class="hp-wrap" style="margin-top:10px;">
-          <div class="hp-labels"><span>HP</span><span id="hp-disp">—</span></div>
-          <div class="hp-bg"><div class="hp-fg" id="hp-fg" style="width:100%"></div></div>
-        </div>
-
-        <div class="corr-section" id="def-corr-main">
-          <div class="corr-section-title">防御側 補正</div>
-          <div class="corr-grid">
+          <div class="calc-gear-grid">
             <div>
-              <label class="corr-item">特性（防御側）</label>
-              <div style="position:relative;">
-                <input type="text" id="def-ability-search" placeholder="特性名を検索..." autocomplete="off"
-                  style="width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:5px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;outline:none;"
-                  oninput="searchAbility('def',this.value)">
-                <div id="def-ability-drop" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--panel);border:1px solid var(--border2);max-height:160px;overflow-y:auto;"></div>
-              </div>
-              <input type="hidden" id="def-ability" value="">
-              <div id="def-ability-info" style="font-size:10px;color:var(--accent2);margin-top:3px;min-height:14px;"></div>
-            </div>
-            <div>
-              <label class="corr-item">持ち物</label>
+              <label for="def-item">持ち物</label>
               <select class="corr-select" id="def-item">
                 <option value="1">なし ×1.0</option>
+                <option value="assaultvest">とつげきチョッキ（特防×1.5）</option>
+                <option value="hachimaki">こだわりハチマキ（攻撃×1.5）</option>
+                <option value="megane">こだわりメガネ（特攻×1.5）</option>
                 <option value="def_1.5_kiseki">しんかのきせき ×1.5</option>
                 <option value="def_0.5_handi">半減きのみ ×0.5</option>
                 <option value="def_2_metaba">メタルパウダー ×2</option>
               </select>
             </div>
             <div>
-              <label class="corr-item">壁</label>
-              <select class="corr-select" id="def-wall">
-                <option value="1">なし ×1.0</option>
-                <option value="wall_0.5_hikari">ひかりのかべ（特殊） ×0.5</option>
-                <option value="wall_0.5_reflect">リフレクター（物理） ×0.5</option>
-              </select>
-            </div>
-            <div>
-              <label class="corr-item">味方特性</label>
-              <select class="corr-select" id="def-ally-ability">
-                <option value="1">なし ×1.0</option>
-                <option value="def_0.75_fureka">フレンドガード ×0.75</option>
-                <option value="def_0.75_waza2">わざわいのうつわ ×0.75</option>
-              </select>
+              <label class="corr-item" for="def-ability-search">特性</label>
+              <div style="position:relative;">
+                <input type="text" id="def-ability-search" placeholder="特性名を検索..." autocomplete="off" style="width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:5px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;outline:none;" oninput="searchAbility('def',this.value)">
+                <div id="def-ability-drop" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--panel);border:1px solid var(--border2);max-height:160px;overflow-y:auto;"></div>
+              </div>
+              <input type="hidden" id="def-ability" value="">
+              <div id="def-ability-info" style="font-size:10px;color:var(--accent2);margin-top:3px;min-height:14px;"></div>
             </div>
           </div>
+          <div class="calc-training-grid">
+            <div>
+              <label id="def-label-nature" for="def-nature">性格</label>
+              <select id="def-nature">
+                <option value="がんばりや">がんばりや（補正なし）</option>
+                <option value="さみしがり">さみしがり（攻撃↑ 防御↓）</option>
+                <option value="いじっぱり">いじっぱり（攻撃↑ 特攻↓）</option>
+                <option value="やんちゃ">やんちゃ（攻撃↑ 特防↓）</option>
+                <option value="ゆうかん">ゆうかん（攻撃↑ 素早↓）</option>
+                <option value="ずぶとい">ずぶとい（防御↑ 攻撃↓）</option>
+                <option value="わんぱく">わんぱく（防御↑ 特攻↓）</option>
+                <option value="のうてんき">のうてんき（防御↑ 特防↓）</option>
+                <option value="のんき">のんき（防御↑ 素早↓）</option>
+                <option value="ひかえめ">ひかえめ（特攻↑ 攻撃↓）</option>
+                <option value="おっとり">おっとり（特攻↑ 防御↓）</option>
+                <option value="うっかりや">うっかりや（特攻↑ 特防↓）</option>
+                <option value="れいせい">れいせい（特攻↑ 素早↓）</option>
+                <option value="おだやか">おだやか（特防↑ 攻撃↓）</option>
+                <option value="おとなしい">おとなしい（特防↑ 防御↓）</option>
+                <option value="しんちょう">しんちょう（特防↑ 特攻↓）</option>
+                <option value="なまいき">なまいき（特防↑ 素早↓）</option>
+                <option value="おくびょう">おくびょう（素早↑ 攻撃↓）</option>
+                <option value="せっかち">せっかち（素早↑ 防御↓）</option>
+                <option value="ようき">ようき（素早↑ 特攻↓）</option>
+                <option value="むじゃき">むじゃき（素早↑ 特防↓）</option>
+              </select>
+            </div>
+            <div>
+              <label id="def-label-lv" for="def-lv">レベル</label>
+              <input type="number" id="def-lv" value="50" min="1" max="100">
+            </div>
+          </div>
+          <div class="calc-stats" id="def-primary-stats">
+            <div class="calc-stat" data-stat="hp">
+              <div class="stat-heading">
+                <label id="def-label-ev-hp" for="def-ev-hp">努力値（HP）</label>
+                <span>実数値 <span class="real-stat-val" id="def-stat-hp">—</span></span>
+              </div>
+              <div class="slider-row">
+                <div class="slider-header"><span class="slider-label">配分</span><span class="slider-val" id="def-ev-hp-disp">0</span></div>
+                <div class="slider-inputs">
+                  <input type="range" id="def-ev-hp-range" min="0" max="32" step="1" value="0" aria-label="防御側 努力値（HP） スライダー">
+                  <input type="number" id="def-ev-hp" min="0" max="32" value="0" aria-label="防御側 努力値（HP）">
+                    <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-hp',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-hp','max')">MAX</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="calc-stat" data-stat="def">
+              <div class="stat-heading">
+                <label id="def-label-ev-def" for="def-ev-def">努力値（ぼうぎょ）</label>
+                <span>実数値 <span class="real-stat-val" id="def-stat-def">—</span></span>
+              </div>
+              <div class="slider-row">
+                <div class="slider-header"><span class="slider-label">配分</span><span class="slider-val" id="def-ev-def-disp">0</span></div>
+                <div class="slider-inputs">
+                  <input type="range" id="def-ev-def-range" min="0" max="32" step="1" value="0" aria-label="防御側 努力値（ぼうぎょ） スライダー">
+                  <input type="number" id="def-ev-def" min="0" max="32" value="0" aria-label="防御側 努力値（ぼうぎょ）">
+                    <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-def',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-def','max')">MAX</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="calc-stat" data-stat="spd">
+              <div class="stat-heading">
+                <label id="def-label-ev-spd" for="def-ev-spd">努力値（とくぼう）</label>
+                <span>実数値 <span class="real-stat-val" id="def-stat-spd">—</span></span>
+              </div>
+              <div class="slider-row">
+                <div class="slider-header"><span class="slider-label">配分</span><span class="slider-val" id="def-ev-spd-disp">0</span></div>
+                <div class="slider-inputs">
+                  <input type="range" id="def-ev-spd-range" min="0" max="32" step="1" value="0" aria-label="防御側 努力値（とくぼう） スライダー">
+                  <input type="number" id="def-ev-spd" min="0" max="32" value="0" aria-label="防御側 努力値（とくぼう）">
+                    <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-spd',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-spd','max')">MAX</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="calc-stat" data-stat="atk">
+              <div class="stat-heading">
+                <label id="def-label-ev-atk" for="def-ev-atk">努力値（こうげき・イカサマ用）</label>
+                <span>実数値 <span class="real-stat-val" id="def-stat-atk">—</span></span>
+              </div>
+              <div class="slider-row">
+                <div class="slider-header"><span class="slider-label">配分</span><span class="slider-val" id="def-ev-atk-disp">0</span></div>
+                <div class="slider-inputs">
+                  <input type="range" id="def-ev-atk-range" min="0" max="32" step="1" value="0" aria-label="防御側 努力値（こうげき・イカサマ用） スライダー">
+                  <input type="number" id="def-ev-atk" min="0" max="32" value="0" aria-label="防御側 努力値（こうげき・イカサマ用）">
+                    <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-atk',0)">0</button><button type="button" class="ev-quick-btn" onclick="setEV('def-ev-atk','max')">MAX</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <details class="calc-details" id="def-other-stats-wrap" hidden>
+            <summary>その他の能力</summary>
+            <div class="calc-stats" id="def-other-stats"></div>
+          </details>
+          <details class="calc-details calc-conditions">
+            <summary>壁・設置技・ランク<span class="condition-summary" id="def-condition-summary">補正なし</span></summary>
+            <div class="corr-section" id="def-corr-main">
+              <div class="corr-section-title">壁・設置技・味方の補正</div>
+              <div class="corr-grid">
+                <div>
+                  <label class="corr-item" for="def-wall">壁</label>
+                  <select class="corr-select" id="def-wall">
+                    <option value="1">なし ×1.0</option>
+                    <option value="wall_0.5_hikari">ひかりのかべ（特殊） ×0.5</option>
+                    <option value="wall_0.5_reflect">リフレクター（物理） ×0.5</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="corr-item" for="def-ally-ability">味方特性</label>
+                  <select class="corr-select" id="def-ally-ability">
+                    <option value="1">なし ×1.0</option>
+                    <option value="def_0.75_fureka">フレンドガード ×0.75</option>
+                    <option value="def_0.75_waza2">わざわいのうつわ ×0.75</option>
+                  </select>
+                </div>
+              </div>
 
-          <div class="corr-grid" style="margin-top:10px;">
-            <div>
-              <label class="corr-item">ステルスロック</label>
-              <select class="corr-select" id="def-stealth-rock">
-                <option value="off">なし</option>
-                <option value="on">あり</option>
-              </select>
+              <div class="corr-grid" style="margin-top:10px;">
+                <div>
+                  <label class="corr-item" for="def-stealth-rock">ステルスロック</label>
+                  <select class="corr-select" id="def-stealth-rock">
+                    <option value="off">なし</option>
+                    <option value="on">あり</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="corr-item" for="def-spikes">まきびし</label>
+                  <select class="corr-select" id="def-spikes">
+                    <option value="0">なし</option>
+                    <option value="1">1層</option>
+                    <option value="2">2層</option>
+                    <option value="3">3層</option>
+                  </select>
+                </div>
+                <div style="grid-column:1 / -1;">
+                  <label class="corr-item">場ダメ込みの残HP目安</label>
+                  <div id="def-hazard-info" style="background:var(--bg2);border:1px solid var(--border);padding:8px 10px;font-size:11px;color:var(--accent3);min-height:36px;line-height:1.6;">場ダメなし</div>
+                </div>
+              </div>
             </div>
-            <div>
-              <label class="corr-item">まきびし</label>
-              <select class="corr-select" id="def-spikes">
-                <option value="0">なし</option>
-                <option value="1">1層</option>
-                <option value="2">2層</option>
-                <option value="3">3層</option>
-              </select>
+            <div class="corr-section" id="def-corr-rank" style="margin-top:8px;">
+              <div class="corr-section-title">防御側 ランク補正</div>
+              <div class="rank-ctrl" style="margin-bottom:8px;">
+                <span style="font-size:10px;color:var(--text2);flex-shrink:0;">防御/特防</span>
+                <button type="button" class="rank-btn" onclick="changeRank('def-rank',-1)">−</button>
+                <span class="rank-val" id="def-rank-disp" style="color:var(--accent2);">±0</span>
+                <button type="button" class="rank-btn" onclick="changeRank('def-rank',1)">＋</button>
+                <input type="hidden" id="def-rank" data-condition="防御ランク" value="0">
+              </div>
+              <div class="rank-ctrl">
+                <span style="font-size:10px;color:var(--text2);flex-shrink:0;">攻撃（イカサマ）</span>
+                <button type="button" class="rank-btn" onclick="changeRank('def-atk-rank',-1)">−</button>
+                <span class="rank-val" id="def-atk-rank-disp" style="color:var(--accent2);">±0</span>
+                <button type="button" class="rank-btn" onclick="changeRank('def-atk-rank',1)">＋</button>
+                <input type="hidden" id="def-atk-rank" data-condition="相手の攻撃ランク" value="0">
+              </div>
             </div>
-            <div style="grid-column:1 / -1;">
-              <label class="corr-item">場ダメ込みの残HP目安</label>
-              <div id="def-hazard-info" style="background:var(--bg2);border:1px solid var(--border);padding:8px 10px;font-size:11px;color:var(--accent3);min-height:36px;line-height:1.6;">場ダメなし</div>
+          </details>
+          <details class="calc-details">
+            <summary>ゲームモード・個体値・種族値</summary>
+            <div id="def-gamemode-wrap" style="display:flex;gap:6px;margin-bottom:10px;align-items:center;">
+              <span style="font-size:10px;color:var(--text2);letter-spacing:1px;">ゲームモード:</span>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="radio" name="def-game-mode" id="def-mode-classic" value="classic" onchange="onDefModeChange()">
+                <span style="font-size:11px;color:var(--text);">従来作（最大252）</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="radio" name="def-game-mode" id="def-mode-champions" value="champions" checked onchange="onDefModeChange()">
+                <span style="font-size:11px;color:var(--accent3);">Champions（最大32）</span>
+              </label>
             </div>
+            <label id="def-label-iv" for="def-iv">個体値（0〜31）</label>
+            <div class="slider-row">
+              <div class="slider-header"><span class="slider-label">個体値</span><span class="slider-val" id="def-iv-disp">31</span></div>
+              <div class="slider-inputs">
+                <input type="range" id="def-iv-range" min="0" max="31" value="31">
+                <input type="number" id="def-iv" min="0" max="31" value="31">
+              </div>
+            </div>
+            <div id="def-basestats"></div>
+          </details>
+          <div class="corr-section" id="def-ranking-panel" style="margin-top:8px;">
+            <div class="corr-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span>ランキング確認</span>
+              <button type="button" class="quick-action-btn" id="def-ranking-toggle" onclick="toggleCalcRankingPanel('def')">開く</button>
+            </div>
+            <div id="def-ranking-status" class="quick-note">ポケモンを選ぶと、上位の性格・努力値をここで確認できます。</div>
+            <div id="def-ranking-body" style="display:none;margin-top:8px;"></div>
+          </div>
+          <div class="hp-wrap" style="margin-top:10px;">
+            <div class="hp-labels"><span>HP</span><span id="hp-disp">—</span></div>
+            <div class="hp-bg"><div class="hp-fg" id="hp-fg" style="width:100%"></div></div>
           </div>
         </div>
+        <details class="calc-details calc-registered" id="def-reg-select-wrap">
+          <summary>登録ポケモンから選ぶ</summary>
+          <div id="def-reg-buttons" class="quick-chip-wrap"></div>
+        </details>
         <div class="mobile-side-switch-row">
           <button type="button" class="mobile-side-switch-btn" onclick="setMobileCalcSide('atk')">攻撃側へ移動</button>
         </div>
-      </div>
-    </div>
-
-    <button class="main-btn" onclick="calcDamage()">選択中の内容で再計算</button>
-    <div style="display:flex;align-items:center;gap:10px;margin:-4px 0 8px;">
-      <button id="add-toggle-btn" onclick="toggleAddMode()" style="background:transparent;border:1px solid var(--border2);color:var(--text2);padding:6px 16px;cursor:pointer;font-size:11px;font-family:'Noto Sans JP',sans-serif;letter-spacing:1px;transition:all 0.18s;">＋ 加算計算を使う</button>
-      <span style="font-size:10px;color:var(--text2);">2体・2技の合計ダメージで倒せるか判定</span>
+      </section>
     </div>
     </div><!-- /.calc-input-col -->
 
     <div class="calc-result-col" id="calc-result-col">
-      <div class="mobile-result-handle" id="mobile-result-handle" onclick="toggleMobileResult()">
-        <div class="mobile-result-handle-left">
-          <div class="mobile-result-handle-grip"></div>
-          <div class="mobile-result-handle-summary" id="mobile-result-handle-summary">ダメージ計算結果</div>
+      <button type="button" class="mobile-result-handle" id="mobile-result-handle" onclick="toggleMobileResult()" aria-expanded="false" aria-controls="mobile-result-scroll">
+        <span class="mobile-result-handle-left">
+          <span class="mobile-result-handle-summary" id="mobile-result-handle-summary">計算結果を開く</span>
+        </span>
+        <span class="mobile-result-handle-caret" aria-hidden="true">▲</span>
+      </button>
+      <div class="mobile-result-scroll" id="mobile-result-scroll">
+        <div class="result-heading">
+          <h2>計算結果</h2>
+          <button type="button" class="quick-action-btn" onclick="calcDamage()">再計算</button>
         </div>
-        <div class="mobile-result-handle-caret">▲</div>
-      </div>
-      <div class="mobile-result-scroll">
-
-    <div class="result-box" id="result-box">
-      <div class="sec">計算結果</div>
-      <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;">
-        <div>
-          <div class="dmg-num" id="dmg-num">—</div>
-          <div style="font-size:11px;color:var(--text2);margin-top:4px;" id="dmg-range"></div>
-          <div style="font-size:10px;color:var(--accent3);margin-top:6px;line-height:1.6;" id="hazard-summary"></div>
-          <div id="ko-tag"></div>
-          <div style="font-size:11px;color:var(--text2);margin-top:4px;" id="dmg-desc"></div>
-        </div>
-        <div style="flex:1;min-width:140px;">
-          <div style="font-size:10px;color:var(--text2);margin-bottom:5px;">ダメージ割合</div>
-          <div class="dmg-bar-wrap"><div class="dmg-bar-fill" id="dmg-bar" style="width:0%"></div></div>
-          <div class="dmg-pct" id="dmg-pct">0%</div>
-        </div>
-      </div>
-      <div style="margin-top:12px;">
-        <div style="font-size:10px;color:var(--text2);margin-bottom:4px;letter-spacing:2px;">乱数16段階（最小〜最大）</div>
-        <div class="rolls-wrap" id="dmg-rolls"></div>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-        <div style="font-size:10px;color:var(--text2);line-height:1.7;">現在の計算条件を、SNSやnoteに貼りやすい画像として保存できます。</div>
-        <div class="export-size-switch-wrap">
-          <div class="export-size-meta">
-            <span class="export-size-label">保存比率</span>
-            <span class="export-size-current" id="calc-export-size-current">16:9</span>
+        <p id="result-prompt">攻撃側・技・防御側を選んでください。</p>
+        <div class="result-box" id="result-box">
+          <div id="result-overview" aria-live="polite">
+            <span class="result-label">ダメージ割合</span>
+            <strong id="result-percent"></strong>
+            <strong id="result-ko"></strong>
+            <div id="result-damage"></div>
+            <div id="result-hp-label"></div>
+            <div id="result-hp-bar" aria-hidden="true"><span id="result-hp-safe"></span><span id="result-hp-range"></span></div>
+            <div id="result-item-notes"></div>
           </div>
-          <div class="export-size-switch" id="calc-export-size-switch" aria-label="画像保存サイズ切り替え">
-            <button type="button" class="export-size-btn is-active" data-calc-export-size="wide" aria-pressed="true">16:9</button>
-            <button type="button" class="export-size-btn" data-calc-export-size="vertical" aria-pressed="false">9:16</button>
-          </div>
-          <button class="save-btn" id="export-dmg-btn" type="button" onclick="exportDamageResultImage()" style="width:auto;margin-top:0;white-space:nowrap;">📷 投稿用画像を保存</button>
+          <details class="calc-details">
+            <summary>乱数・急所の内訳</summary>
+            <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;">
+              <div>
+                <div class="dmg-num" id="dmg-num">—</div>
+                <div style="font-size:11px;color:var(--text2);margin-top:4px;" id="dmg-range"></div>
+                <div style="font-size:10px;color:var(--accent3);margin-top:6px;line-height:1.6;" id="hazard-summary"></div>
+                <div id="ko-tag"></div>
+                <div style="font-size:11px;color:var(--text2);margin-top:4px;" id="dmg-desc"></div>
+              </div>
+              <div style="flex:1;min-width:140px;">
+                <div style="font-size:10px;color:var(--text2);margin-bottom:5px;">ダメージ割合</div>
+                <div class="dmg-bar-wrap"><div class="dmg-bar-fill" id="dmg-bar" style="width:0%"></div></div>
+                <div class="dmg-pct" id="dmg-pct">0%</div>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <div style="font-size:10px;color:var(--text2);margin-bottom:4px;letter-spacing:2px;">乱数16段階（最小〜最大）</div>
+              <div class="rolls-wrap" id="dmg-rolls"></div>
+            </div>
+          </details>
+          <details class="calc-details">
+            <summary>画像を保存</summary>
+            <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+              <div style="font-size:10px;color:var(--text2);line-height:1.7;">現在の計算条件を、SNSやnoteに貼りやすい画像として保存できます。</div>
+              <div class="export-size-switch-wrap">
+                <div class="export-size-meta">
+                  <span class="export-size-label">保存比率</span>
+                  <span class="export-size-current" id="calc-export-size-current">16:9</span>
+                </div>
+                <div class="export-size-switch" id="calc-export-size-switch" aria-label="画像保存サイズ切り替え">
+                  <button type="button" class="export-size-btn is-active" data-calc-export-size="wide" aria-pressed="true">16:9</button>
+                  <button type="button" class="export-size-btn" data-calc-export-size="vertical" aria-pressed="false">9:16</button>
+                </div>
+                <button class="save-btn" id="export-dmg-btn" type="button" onclick="exportDamageResultImage()" style="width:auto;margin-top:0;white-space:nowrap;">📷 投稿用画像を保存</button>
+              </div>
+            </div>
+            <div id="export-dmg-status" style="font-size:10px;color:var(--text2);margin-top:8px;min-height:16px;"></div>
+          </details>
+          <details class="calc-details">
+            <summary>履歴・内定ポケモンの確認</summary>
+            <div class="result-subpanel">
+              <div class="result-subpanel-title">保存・確認</div>
+              <div class="calc-result-actions">
+                <button class="save-btn" type="button" onclick="saveCurrentCalcHistory()">履歴に保存</button>
+                <button class="save-btn" type="button" onclick="openCalcHistoryTab()">履歴を開く</button>
+                <button class="save-btn" type="button" onclick="checkRegisteredMajorKOs()">このポケモンに倒せるのいるかな</button>
+              </div>
+              <div id="calc-history-status" style="font-size:10px;color:var(--text2);margin-top:8px;min-height:16px;"></div>
+            </div>
+            <div class="result-subpanel">
+              <div class="result-subpanel-title">内定ポケモンの主要技チェック</div>
+              <div id="inner-ko-summary" style="font-size:10px;color:var(--text2);line-height:1.7;">ボタンを押すと、現在の防御側に対して内定ポケモンの主要技から確定1発 / 乱数1発だけを表示します。特性・持ち物は登録済み、またはポケモン別に判明している候補だけを使います。</div>
+              <div id="inner-ko-list" class="inner-ko-list"></div>
+            </div>
+          </details>
         </div>
-      </div>
-      <div id="export-dmg-status" style="font-size:10px;color:var(--text2);margin-top:8px;min-height:16px;"></div>
-      <div class="result-subpanel">
-        <div class="result-subpanel-title">保存・確認</div>
-        <div class="calc-result-actions">
-          <button class="save-btn" type="button" onclick="saveCurrentCalcHistory()">履歴に保存</button>
-          <button class="save-btn" type="button" onclick="openCalcHistoryTab()">履歴を開く</button>
-          <button class="save-btn" type="button" onclick="checkRegisteredMajorKOs()">このポケモンに倒せるのいるかな</button>
-        </div>
-        <div id="calc-history-status" style="font-size:10px;color:var(--text2);margin-top:8px;min-height:16px;"></div>
-      </div>
-      <div class="result-subpanel">
-        <div class="result-subpanel-title">内定ポケモンの主要技チェック</div>
-        <div id="inner-ko-summary" style="font-size:10px;color:var(--text2);line-height:1.7;">ボタンを押すと、現在の防御側に対して内定ポケモンの主要技から確定1発 / 乱数1発だけを表示します。特性・持ち物は登録済み、またはポケモン別に判明している候補だけを使います。</div>
-        <div id="inner-ko-list" class="inner-ko-list"></div>
-      </div>
-    </div>
+        <button type="button" class="quick-action-btn add-toggle" id="add-toggle-btn" aria-controls="add-section" aria-expanded="false" onclick="toggleAddMode()">＋ 加算計算を開く</button>
 
     <!-- 加算計算セクション -->
     <div class="add-section" id="add-section" style="display:none;">
@@ -1464,7 +1476,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
             <option value="ようき">ようき（素早↑ 特攻↓）</option>
             <option value="むじゃき">むじゃき（素早↑ 特防↓）</option>
           </select>
-          <label id="def-label-iv">個体値（0〜31）</label>
+          <label for="atk2-iv">個体値（0〜31）</label>
           <div class="slider-row">
             <div class="slider-header"><span class="slider-label">個体値</span><span class="slider-val" id="atk2-iv-disp">31</span></div>
             <div class="slider-inputs">
@@ -1484,7 +1496,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
               <span style="color:var(--accent3);">Champions</span>
             </label>
           </div>
-          <label id="atk-label-ev-atk">努力値（こうげき）</label>
+          <label for="atk2-ev-atk">努力値（こうげき）</label>
           <div class="slider-row">
             <div class="slider-header"><span class="slider-label">努力値</span><span class="slider-val" id="atk2-ev-atk-disp">0</span></div>
             <div class="slider-inputs">
@@ -1493,7 +1505,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
               <div class="ev-quick-btns"><button type="button" class="ev-quick-btn" onclick="setEV('atk2-ev-atk',0);recalcAtk2()">0</button><button type="button" class="ev-quick-btn" onclick="setEV('atk2-ev-atk','max');recalcAtk2()">MAX</button></div>
             </div>
           </div>
-          <label id="atk-label-ev-spa">努力値（とくこう）</label>
+          <label for="atk2-ev-spa">努力値（とくこう）</label>
           <div class="slider-row">
             <div class="slider-header"><span class="slider-label">努力値</span><span class="slider-val" id="atk2-ev-spa-disp">0</span></div>
             <div class="slider-inputs">
@@ -1526,8 +1538,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
           <div id="atk2-move-info" style="display:none;background:var(--bg2);border:1px solid var(--border2);padding:8px 10px;margin-top:4px;font-size:11px;color:var(--text3);line-height:1.7;"></div>
           <label>持ち物</label>
           <select id="atk2-item">
-            <option value="hachimaki">こだわりハチマキ ×1.5（物理）</option>
-            <option value="megane">こだわりメガネ ×1.5（特殊）</option>
+            <option value="hachimaki">こだわりハチマキ（攻撃×1.5）</option>
+            <option value="megane">こだわりメガネ（特攻×1.5）</option>
+            <option value="assaultvest">とつげきチョッキ（特防×1.5）</option>
             <option value="inochi">いのちのたま ×1.3</option>
             <option value="tatsujin">たつじんのおび ×1.2（抜群時）</option>
             <option value="monoshiri">ものしりメガネ ×1.1（特殊）</option>
@@ -1554,8 +1567,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
           <div id="atk1b-move-info" style="display:none;background:var(--bg2);border:1px solid var(--border2);padding:8px 10px;margin-top:4px;font-size:11px;color:var(--text3);line-height:1.7;"></div>
           <label>持ち物（1体目・2発目用）</label>
           <select id="atk1b-item">
-            <option value="hachimaki">こだわりハチマキ ×1.5（物理）</option>
-            <option value="megane">こだわりメガネ ×1.5（特殊）</option>
+            <option value="hachimaki">こだわりハチマキ（攻撃×1.5）</option>
+            <option value="megane">こだわりメガネ（特攻×1.5）</option>
+            <option value="assaultvest">とつげきチョッキ（特防×1.5）</option>
             <option value="inochi">いのちのたま ×1.3</option>
             <option value="tatsujin">たつじんのおび ×1.2（抜群時）</option>
             <option value="monoshiri">ものしりメガネ ×1.1（特殊）</option>
@@ -1664,6 +1678,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
   <div class="footer-text">非公式ファンサイト / Unofficial Fan Tool<br>ポケモン1210種・技520種対応</div>
   <div style="font-size:10px;"><a href="policy.html" style="color:var(--text2);text-decoration:none;">プライバシーポリシー / 利用規約</a></div>
 </footer>
+<script src="held-item-stats.js"></script>
 <script src="ranking-season-helper.js"></script>
 <script>
 // ===== データ =====
@@ -1686,7 +1701,7 @@ let moveIndex = [];
 let _dataLoaded = false;
 let _pickerSide = 'atk';
 let _autoCalcTimer = null;
-let _damageSelectionConfirmed = false;
+let selectedDamageMove = '';
 let _damageSetupState = { atkName:'', defName:'', moveName:'' };
 
 
@@ -2374,8 +2389,10 @@ function calcBaseDamageRolls(lv, effPow, effAtk, effDef, stab, eff, itemMult, dm
 }
 
 function clearSelectedMove(){
+  selectedDamageMove = '';
   ['atk-move-search','atk-move-pow','atk-move-type','atk-move-cat','atk-move-hits','atk-move-notes','atk-move-crit'].forEach(id=>{ if(el(id)) el(id).value=''; });
   renderSelectedMoveInfo('atk',null);
+  scheduleAutoCalc();
 }
 function getCalcMoveMaster(moveName){
   const name = String(moveName||'').trim();
@@ -2517,35 +2534,39 @@ function decodeJsArg(str=''){
   try{return decodeURIComponent(String(str));}catch(_){return String(str||'');}
 }
 function getCurrentDamageSetupSelection(){
+  function selectedPokemon(side){
+    const name = window['_'+side+'Base']?.name || '';
+    const input = el(side+'-search').value.trim();
+    return name && (input === name || input === normalizeSpecialFormDisplayName(name)) ? name : '';
+  }
   return {
-    atkName: window._atkBase?.name || (el('atk-search')?.value||'').trim(),
-    defName: window._defBase?.name || (el('def-search')?.value||'').trim(),
-    moveName: (el('atk-move-search')?.value||'').trim(),
+    atkName: selectedPokemon('atk'),
+    defName: selectedPokemon('def'),
+    moveName: el('atk-move-search').value.trim() === selectedDamageMove ? selectedDamageMove : ''
   };
 }
+function getMissingSelectionPrompt(selection){
+  const missing = [];
+  if(!selection.atkName) missing.push('攻撃側');
+  if(!selection.moveName) missing.push('技');
+  if(!selection.defName) missing.push('防御側');
+  return missing.length ? missing.join('・')+'を選ぶと計算します' : '';
+}
 function updateDamageSetupSummary(){
+  const selection = getCurrentDamageSetupSelection();
   const summary = el('damage-setup-summary');
+  if(summary) summary.textContent = [selection.atkName, selection.moveName, selection.defName].filter(Boolean).join(' ／ ');
   const status = el('damage-setup-status');
-  if(!summary || !status) return;
-  const current = getCurrentDamageSetupSelection();
-  const atk = current.atkName || '未選択';
-  const def = current.defName || '未選択';
-  const move = current.moveName || '未選択';
-  summary.innerHTML = `<span style="color:var(--accent3);">攻撃側</span> ${escapeHtml(atk)} <span style="color:var(--text2);">/</span> <span style="color:var(--accent3);">防御側</span> ${escapeHtml(def)} <span style="color:var(--text2);">/</span> <span style="color:var(--accent3);">技</span> ${escapeHtml(move)}`;
-  if(_damageSelectionConfirmed && current.atkName && current.defName && current.moveName){
-    status.textContent = '決定済み / 自動更新ON';
-    status.classList.add('ready');
-  } else {
-    status.textContent = '未確定';
-    status.classList.remove('ready');
+  const prompt = getMissingSelectionPrompt(selection);
+  if(status){
+    status.textContent = prompt || '自動更新中';
+    status.classList.toggle('ready', !prompt);
   }
 }
 function syncDamageSetupStateFromCurrent(){
-  const current = getCurrentDamageSetupSelection();
-  _damageSetupState.atkName = current.atkName || _damageSetupState.atkName || '';
-  _damageSetupState.defName = current.defName || _damageSetupState.defName || '';
-  _damageSetupState.moveName = current.moveName || _damageSetupState.moveName || '';
+  _damageSetupState = getCurrentDamageSetupSelection();
 }
+
 function getSetupPokemonItems(kind){
   const q = (el(`setup-${kind}-search`)?.value||'').trim();
   let items = getSeasonFilteredPokes();
@@ -2670,11 +2691,25 @@ function selectDamageSetupOption(kind, encodedName){
   }
   renderDamageSetupLists();
 }
-function scheduleAutoCalc(force=false){
-  if(!force && !_damageSelectionConfirmed) return;
+function showCalcPrompt(message){
+  el('result-box').classList.remove('show');
+  const prompt = el('result-prompt');
+  prompt.textContent = message;
+  prompt.hidden = false;
+  updateMobileResultSummary();
+}
+function scheduleAutoCalc(){
+  updateConditionSummaries();
   clearTimeout(_autoCalcTimer);
+  updateDamageSetupSummary();
+  const prompt = getMissingSelectionPrompt(getCurrentDamageSetupSelection());
+  if(prompt){
+    showCalcPrompt(prompt);
+    return;
+  }
   _autoCalcTimer = setTimeout(()=>calcDamage({silent:true}),80);
 }
+
 function applyDamageSetupSelection(){
   const atkName = _damageSetupState.atkName || '';
   const defName = _damageSetupState.defName || '';
@@ -2701,13 +2736,13 @@ function applyDamageSetupSelection(){
   initAtkPoke(atk);
   initDefPoke(def);
   setAtkMove(move);
-  _damageSelectionConfirmed = true;
+  clearTimeout(_autoCalcTimer);
   updateDamageSetupSummary();
   closeDamageSetupModal();
   calcDamage({silent:true});
 }
 function clearDamageSetupSelection(){
-  _damageSelectionConfirmed = false;
+  clearTimeout(_autoCalcTimer);
   _damageSetupState = { atkName:'', defName:'', moveName:'' };
   if(el('atk-search')) el('atk-search').value='';
   if(el('def-search')) el('def-search').value='';
@@ -2738,8 +2773,8 @@ function clearAbilitySide(side){
 }
 function smartSwapSides(){
   if(!window._atkBase || !window._defBase){ alert('攻撃側と防御側の両方を選択してください'); return; }
-  const atk = { base: window._atkBase, search: el('atk-search').value, lv: el('atk-lv').value, nature: el('atk-nature').value, iv: el('atk-iv').value, mode: isAtkChampions(), ability: el('atk-ability').value };
-  const def = { base: window._defBase, search: el('def-search').value, lv: el('def-lv').value, nature: el('def-nature').value, iv: el('def-iv').value, mode: isDefChampions(), ability: el('def-ability').value };
+  const atk = { base: window._atkBase, search: el('atk-search').value, lv: el('atk-lv').value, nature: el('atk-nature').value, iv: el('atk-iv').value, mode: isAtkChampions(), ability: el('atk-ability').value, item: el('atk-item').value, itemLabel: getSelectedLabel('atk-item') };
+  const def = { base: window._defBase, search: el('def-search').value, lv: el('def-lv').value, nature: el('def-nature').value, iv: el('def-iv').value, mode: isDefChampions(), ability: el('def-ability').value, item: el('def-item').value, itemLabel: getSelectedLabel('def-item') };
 
   el('atk-search').value = def.search || def.base.name;
   initAtkPoke(def.base);
@@ -2751,6 +2786,7 @@ function smartSwapSides(){
   el(def.mode ? 'atk-mode-champions' : 'atk-mode-classic').checked = true;
   onAtkModeChange();
   def.ability ? selectAbility('atk', def.ability) : clearAbilitySide('atk');
+  setCalcHeldItem('atk', def.item, def.itemLabel);
   recalcAtk();
 
   el('def-search').value = atk.search || atk.base.name;
@@ -2763,6 +2799,7 @@ function smartSwapSides(){
   el(atk.mode ? 'def-mode-champions' : 'def-mode-classic').checked = true;
   onDefModeChange();
   atk.ability ? selectAbility('def', atk.ability) : clearAbilitySide('def');
+  setCalcHeldItem('def', atk.item, atk.itemLabel);
   recalcDef();
 
   clearSelectedMove();
@@ -3330,8 +3367,7 @@ function getCalcAttackItemMultiplier(itemKey, moveType, moveCategory, eff, optio
   const category=String(moveCategory || '').trim();
   const count=options.metronomeCount == null ? getCalcMetronomeCount() : options.metronomeCount;
   if(!key || key==='none' || key==='1') return 1;
-  if(key==='hachimaki' || key.includes('こだわりハチマキ')) return category==='物理' && !options.isBodyPress ? 1.5 : 1;
-  if(key==='megane' || key.includes('こだわりメガネ')) return category==='特殊' ? 1.5 : 1;
+  if(HeldItemStats.statKey(itemKey)) return 1;
   if(key==='inochi' || key.includes('いのちのたま')) return 1.3;
   if(key==='tatsujin' || key.includes('たつじんのおび')) return eff > 1 ? 1.2 : 1;
   if(key==='monoshiri' || key.includes('ものしりメガネ')) return category==='特殊' ? 1.1 : 1;
@@ -3347,9 +3383,31 @@ function getCalcAttackItemStatMultiplier(itemKey, pokeName, moveCategory, moveNa
   const key=normalizeCalcItemKey(itemKey);
   const p=String(pokeName || '').trim();
   const category=String(moveCategory || '').trim();
+  // ボディプレスとイカサマも、参照する実数値・ランクに使用者の攻撃補正を掛ける。
+  const offensiveStat = {物理:'atk', 特殊:'spa'}[category];
+  const itemStat = HeldItemStats.multiplier(itemKey, offensiveStat);
+  if(itemStat!==1) return itemStat;
   if((key==='denkidama' || key.includes('でんきだま')) && p==='ピカチュウ' && (category==='物理' || category==='特殊') && !['ボディプレス','イカサマ'].includes(String(moveName || '').trim())) return 2;
   if((key==='hone' || key.includes('ふといホネ') || key.includes('ふとい骨')) && !options.isBodyPress) return 2;
   return 1;
+}
+function getAppliedStatItemNotes(itemKey, defItem, moveCategory, defenseCategory){
+  const notes=[];
+  if(moveCategory==='物理' && HeldItemStats.multiplier(itemKey,'atk')!==1) notes.push('こだわりハチマキで攻撃×1.5');
+  if(moveCategory==='特殊' && HeldItemStats.multiplier(itemKey,'spa')!==1) notes.push('こだわりメガネで特攻×1.5');
+  if(defenseCategory==='特殊' && HeldItemStats.multiplier(defItem,'spd')!==1) notes.push('とつげきチョッキで特防×1.5');
+  return notes;
+}
+function getDefenseWeatherMultiplier(weather, types, category){
+  if(weather==='snow' && category==='物理' && types.includes('こおり')) return 1.5;
+  if(weather==='sand' && category==='特殊' && types.includes('いわ')) return 1.5;
+  return 1;
+}
+function calcRankedBattleStat(stat, rank, modifier=1, weatherModifier=1){
+  const ranked = Math.floor(stat*(2+Math.max(0,rank))/(2+Math.max(0,-rank)));
+  const weatherAdjusted = Math.floor(ranked*weatherModifier);
+  // 同じ能力に掛かる補正を合わせ、小数部がちょうど 0.5 のときは切り捨てる。
+  return Math.max(1, Math.ceil(weatherAdjusted*modifier-0.5));
 }
 function getCalcItemInfoNotes(itemKey, moveType, moveCategory, eff, options={}){
   const key=normalizeCalcItemKey(itemKey);
@@ -3533,14 +3591,14 @@ function searchAbility(side,q) {
   if(!q.trim()){drop.style.display='none';return;}
   const res=ABILITIES_DATA.filter(a=>a.name.includes(q)).slice(0,15);
   if(!res.length){drop.style.display='none';return;}
-  drop.innerHTML=res.map(a=>{
-    const tag=a.hasMult?'<span style="font-size:8px;background:var(--accent3);color:#000;padding:1px 4px;margin-left:4px;">倍率あり</span>':'';
-    const div=document.createElement('div');
-    div.style.cssText='padding:6px 10px;cursor:pointer;font-size:11px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:4px;';
-    div.innerHTML=a.name+tag;
-    div.addEventListener('click',()=>selectAbility(side,a.name));
-    return div.outerHTML;
-  }).join('');
+  drop.replaceChildren(...res.map(ability=>{
+    const option=document.createElement('button');
+    option.type='button';
+    option.className='ability-search-option';
+    option.textContent=ability.name+(ability.hasMult?'（倍率あり）':'');
+    option.addEventListener('click',()=>selectAbility(side,ability.name));
+    return option;
+  }));
   drop.style.display='block';
 }
 function selectAbility(side,name) {
@@ -3562,7 +3620,7 @@ document.addEventListener('click',function(e){
 // ===== ゲームモード変更 =====
 function onAtkModeChange() {
   const champ=isAtkChampions(), max=champ?32:252, step=champ?1:4;
-  ['atk-ev-atk','atk-ev-spa'].forEach(id=>{
+  ['atk-ev-atk','atk-ev-def','atk-ev-spa'].forEach(id=>{
     const r=el(id+'-range'), n=el(id);
     if(r){r.max=max;r.step=step;if(parseInt(r.value)>max)r.value=0;}
     if(n){n.max=max;if(parseInt(n.value)>max)n.value=0;}
@@ -3571,7 +3629,7 @@ function onAtkModeChange() {
 }
 function onDefModeChange() {
   const champ=isDefChampions(), max=champ?32:252, step=champ?1:4;
-  ['def-ev-hp','def-ev-def','def-ev-spd'].forEach(id=>{
+  ['def-ev-hp','def-ev-atk','def-ev-def','def-ev-spd'].forEach(id=>{
     const r=el(id+'-range'), n=el(id);
     if(r){r.max=max;r.step=step;if(parseInt(r.value)>max)r.value=0;}
     if(n){n.max=max;if(parseInt(n.value)>max)n.value=0;}
@@ -3743,6 +3801,7 @@ function updateDefHazardInfo(){
 // ===== 技セット =====
 function setAtkMove(m) {
   m = normalizeMoveFromPokemonEntry(m) || m || {};
+  selectedDamageMove = m.name || '';
   el('atk-move-search').value=m.name;
   el('atk-move-pow').value=m.power||0;
   el('atk-move-type').value=m.type||'';
@@ -3842,7 +3901,7 @@ function applyRegisteredPokemonToCalc(side, recId){
     syncSliderPair('atk-ev-def', Math.max(0, parseInt((rec.ev&&rec.ev.def)||0)||0));
     syncSliderPair('atk-ev-spa', Math.max(0, parseInt((rec.ev&&rec.ev.spa)||0)||0));
     if(rec.ability) selectAbility('atk', rec.ability); else clearAbilitySide('atk');
-    if(el('atk-item')) el('atk-item').value = mapRecordItemToCalcKey(rec.item || '', el('atk-move-type')?.value || '') || 'none';
+    setCalcHeldItem('atk', rec.item);
     renderQuickMoveChips(targetPoke.name);
     if(Array.isArray(rec.moves) && rec.moves.length){
       const first = rec.moves.find(m=>m && m.name);
@@ -3862,7 +3921,7 @@ function applyRegisteredPokemonToCalc(side, recId){
     syncSliderPair('def-ev-def', Math.max(0, parseInt((rec.ev&&rec.ev.def)||0)||0));
     syncSliderPair('def-ev-spd', Math.max(0, parseInt((rec.ev&&rec.ev.spd)||0)||0));
     if(rec.ability) selectAbility('def', rec.ability); else clearAbilitySide('def');
-    if(el('def-item')) el('def-item').value = rec.item || '';
+    setCalcHeldItem('def', rec.item);
     recalcDef();
   }
   updateDamageSetupSummary();
@@ -3878,10 +3937,13 @@ async function loadRegisteredCalcPokemon(){
 
 // ===== ダメージ計算 =====
 function calcDamage(options={}) {
-  const silent = !!(options && options.silent);
-  if(!window._atkStats||!window._defStats){ if(!silent) alert('ポケモンを両方選択してください'); return false; }
+  function incomplete(message){
+    showCalcPrompt(message);
+    return false;
+  }
+  const prompt = getMissingSelectionPrompt(getCurrentDamageSetupSelection());
+  if(prompt || !window._atkStats || !window._defStats) return incomplete(prompt || 'ポケモンを両方選んでください');
   const moveName=el('atk-move-search').value.trim();
-  if(!moveName){ if(!silent) alert('技を選択してください'); return false; }
   const notes=el('atk-move-notes').value||'';
   const alwaysCrit=el('atk-move-crit').value||'';
   const hitsRaw=el('atk-move-hits').value||'1';
@@ -3926,11 +3988,11 @@ function calcDamage(options={}) {
 
   if(notes==='体重依存' || isWeightDependentMoveName(moveName)) {
     const weightRes=resolveWeightDependentPower(moveName, window._atkBase, window._defBase, 'atk', 'def');
-    if(!weightRes.defWeight){ if(!silent) alert('相手ポケモンの体重データがありません'); return false; }
-    if((moveName==='ヘビーボンバー'||moveName==='ヒートスタンプ') && !weightRes.atkWeight){ if(!silent) alert('自分ポケモンの体重データがありません'); return false; }
+    if(!weightRes.defWeight) return incomplete('相手ポケモンの体重データがありません');
+    if((moveName==='ヘビーボンバー'||moveName==='ヒートスタンプ') && !weightRes.atkWeight) return incomplete('自分ポケモンの体重データがありません');
     power=weightRes.power;
     weightInfo=weightRes.text;
-    if(!power){ if(!silent) alert('体重依存技の計算に失敗しました'); return false; }
+    if(!power) return incomplete('体重依存技の計算に失敗しました');
   }
   if(isLowHpMove) {
     const hpPct=clampNumber(el('atk-current-hp-pct')?.value||100,0,100);
@@ -3951,7 +4013,7 @@ function calcDamage(options={}) {
   if(moveName==='シェルアームズ'){
     specialMoveInfo=[specialMoveInfo,'シェルアームズ: 相手により物理/特殊を自動選択'].filter(Boolean).join(' / ');
   }
-  if(!power){ if(!silent) alert('この技はダメージ技ではありません（変化技）'); return false; }
+  if(!power) return incomplete('この技はダメージ技ではありません（変化技）');
   const knockOffItemState = moveName==='はたきおとす' ? getKnockOffItemStateFromText(getSelectedLabel('def-item')) : {hasItem:false, removable:false, label:'なし', reason:''};
   if(moveName==='はたきおとす'){
     if(knockOffItemState.hasItem && knockOffItemState.removable) specialMoveInfo = [specialMoveInfo, 'はたきおとす: 持ち物あり時は威力1.5倍 / 落とした後も表示'].filter(Boolean).join(' / ');
@@ -4002,7 +4064,7 @@ function calcDamage(options={}) {
     atkStat=window._defStats.atk||atkStat;
     specialMoveInfo = [specialMoveInfo, 'イカサマ: 相手のこうげきを参照'].filter(Boolean).join(' / ');
   }
-  let defStat=defenseCategory==='物理'?window._defStats.def:window._defStats.spd;
+  const defStat=defenseCategory==='物理'?window._defStats.def:window._defStats.spd;
   const hp=window._defStats.hp;
   const hazardInfo=getHazardInfo(window._defBase,window._defStats);
   const remainingHp=hazardInfo.remaining;
@@ -4010,15 +4072,8 @@ function calcDamage(options={}) {
   const defTypes=window._defBase?[window._defBase.type1,window._defBase.type2].filter(Boolean):[];
 
   // 天候による防御側ステータス補正
-  let weatherDefLabel='';
-  if(weather==='snow'&&defTypes.includes('こおり')&&defenseCategory==='物理'){
-    defStat=Math.floor(defStat*1.5);
-    weatherDefLabel=' [雪:こおり防御×1.5]';
-  }
-  if(weather==='sand'&&defTypes.includes('いわ')&&defenseCategory==='特殊'){
-    defStat=Math.floor(defStat*1.5);
-    weatherDefLabel=' [砂嵐:いわ特防×1.5]';
-  }
+  const weatherStatMult=getDefenseWeatherMultiplier(weather, defTypes, defenseCategory);
+  const weatherDefLabel=weatherStatMult===1 ? '' : (weather==='snow' ? ' [雪:こおり防御×1.5]' : ' [砂嵐:いわ特防×1.5]');
   const eff=getTypeEff(mtype,defTypes, moveName || '', atkAbNamePre);
   if(abilityLetsNormalFightingHitGhost(atkAbNamePre) && isNormalOrFightingTypeForScrappy(mtype) && defTypes.includes('ゴースト')){
     abilityExtraInfo.push(atkAbNamePre+': ゴーストへの無効を通常相性化');
@@ -4189,6 +4244,7 @@ function calcDamage(options={}) {
   }
   const defStatMultBeforeItem = defStatMult;
   const dmgMultBeforeItem = dmgMult;
+  if(defenseCategory==='特殊') defStatMult*=HeldItemStats.multiplier(defItem,'spd');
   if(defItem==='def_1.5_kiseki') defStatMult*=1.5;
   if(defItem==='def_2_metaba'&&defenseCategory==='物理') defStatMult*=2;
   if(defAlly==='def_0.75_waza2') defStatMult*=(1/0.75);
@@ -4196,7 +4252,6 @@ function calcDamage(options={}) {
   if(defAlly==='def_0.75_fureka') dmgMult*=0.75;
 
   // ランク
-  const RANK=[2/8,2/7,2/6,2/5,2/4,2/3,1,3/2,4/2,5/2,6/2,7/2,8/2];
   const atkRankValRaw = isBodyPress ? getStageValue('atk-extra-rank-def') : (isFoulPlay ? getStageValue('def-atk-rank') : getStageValue('atk-rank'));
   const defRankValRaw = parseInt(el('def-rank').value)||0;
   const effPowBase=Math.floor(power*powerMult*skinMult);
@@ -4226,8 +4281,8 @@ function calcDamage(options={}) {
       scenarioDmgMult*=1.5;
       if(atkAbName==='スナイパー') scenarioDmgMult*=1.5;
     }
-    const effAtkScenario=Math.floor(atkStat*atkStatMult*RANK[scenarioAtkRankVal+6]);
-    const effDefScenario=Math.floor(defStat*(scenarioOptions.defStatMult ?? defStatMult)*RANK[scenarioDefRankVal+6]);
+    const effAtkScenario=calcRankedBattleStat(atkStat, scenarioAtkRankVal, atkStatMult);
+    const effDefScenario=calcRankedBattleStat(defStat, scenarioDefRankVal, scenarioOptions.defStatMult ?? defStatMult, weatherStatMult);
     const scenarioEffPow = scenarioOptions.effPow ?? effPow;
 
     let mn, mx, totalMn, totalMx, pmn, pmx, rolls, dmg1Min, dmg1Max;
@@ -4275,25 +4330,25 @@ function calcDamage(options={}) {
       pmn=Math.round(totalMn/hp*100); pmx=Math.round(totalMx/hp*100);
     }
     const totalRolls=parentalBondActive?rolls.map((d,i)=>d+(parentalSecondRolls[i]||0)):rolls.slice();
-    const judgeMn=Math.round(totalMn/hazardJudgeHp*100), judgeMx=Math.round(totalMx/hazardJudgeHp*100);
     return {
       isCrit,
       label:isCrit?'急所時':'通常時',
       mn,mx,totalMn,totalMx,pmn,pmx,rolls,dmg1Min,dmg1Max,
       parentalSecondMn,parentalSecondMx,parentalSecondRolls,totalRolls,
-      triDetails,judgeMn,judgeMx
+      triDetails
     };
   }
 
   function getKoMeta(scenario){
     const judgePrefix=hazardInfo.total>0?'場ダメ込みで':'';
     if(remainingHp<=0) return {cls:'ko1',label:'場ダメでKO',desc:'ステルスロック・まきびしだけで倒れます'};
-    if(scenario.judgeMn>=100) return {cls:'ko1',label:'確定1発',desc:judgePrefix+'確実に倒せます'};
-    if(scenario.judgeMx>=100) return {cls:'ko2',label:'乱数1発',desc:judgePrefix+'乱数次第で1発で倒せます'};
-    if(scenario.judgeMn*2>=100) return {cls:'ko1',label:'確定2発',desc:judgePrefix+'2回で確実に倒せます'};
-    if(scenario.judgeMx*2>=100) return {cls:'ko2',label:'乱数2発',desc:judgePrefix+'乱数次第で2発で倒せます'};
-    if(scenario.judgeMn*3>=100) return {cls:'ko3',label:'確定3発',desc:judgePrefix+'3回で確実に倒せます'};
-    if(scenario.judgeMx*3>=100) return {cls:'ko3',label:'乱数3発',desc:judgePrefix+'乱数次第で3発で倒せます'};
+    if(scenario.totalMx===0) return {cls:'ko3',label:'無効',desc:'ダメージは入りません'};
+    if(scenario.totalMn>=remainingHp) return {cls:'ko1',label:'確定1発',desc:judgePrefix+'確実に倒せます'};
+    if(scenario.totalMx>=remainingHp) return {cls:'ko2',label:'乱数1発',desc:judgePrefix+'乱数次第で1発で倒せます'};
+    if(scenario.totalMn*2>=remainingHp) return {cls:'ko1',label:'確定2発',desc:judgePrefix+'2回で確実に倒せます'};
+    if(scenario.totalMx*2>=remainingHp) return {cls:'ko2',label:'乱数2発',desc:judgePrefix+'乱数次第で2発で倒せます'};
+    if(scenario.totalMn*3>=remainingHp) return {cls:'ko3',label:'確定3発',desc:judgePrefix+'3回で確実に倒せます'};
+    if(scenario.totalMx*3>=remainingHp) return {cls:'ko3',label:'乱数3発',desc:judgePrefix+'乱数次第で3発で倒せます'};
     return {cls:'ko3',label:'4発以上',desc:judgePrefix+'4回以上必要です'};
   }
 
@@ -4379,8 +4434,8 @@ function calcDamage(options={}) {
   const knockOffBaseKo = knockOffBaseNormalScenario ? getKoMeta(knockOffBaseNormalScenario) : null;
   const knockOffBaseCritKo = knockOffBaseCritScenario ? getKoMeta(knockOffBaseCritScenario) : null;
 
-  el('result-box').classList.add('show');
-  updateMobileResultSummary();
+  renderResultOverview(primaryScenario, primaryKo.label, hp, remainingHp,
+    getAppliedStatItemNotes(itemKey, defItem, moveCategory, defenseCategory));
   const extraInfo = [weightInfo, skinInfo, weatherInfo, specialMoveInfo].concat(abilityExtraInfo).concat(parentalBondInfo?[parentalBondInfo]:[]).filter(Boolean).map(s=>' ('+s+')').join('');
   const critInfoText = critNotes.length ? ' ('+critNotes.join(' / ')+')' : '';
   const hasKnockOffAlt = isKnockOffCompare;
@@ -4444,8 +4499,25 @@ function calcDamage(options={}) {
   }
   return true;
 }
-function showResult0(abName){
+function renderResultOverview(scenario, ko, hp, remainingHp, itemNotes){
+  const minHp = Math.max(0, remainingHp - scenario.totalMx);
+  const maxHp = Math.max(0, remainingHp - scenario.totalMn);
+  const percent = amount => +(amount * 100 / hp).toFixed(1);
+  el('result-prompt').hidden = true;
   el('result-box').classList.add('show');
+  el('result-percent').textContent = (scenario.isCrit ? '急所 ' : '通常 ') + percent(scenario.totalMn)+'〜'+percent(scenario.totalMx)+'%';
+  el('result-ko').textContent = ko;
+  el('result-damage').textContent = scenario.totalMn+'〜'+scenario.totalMx+' ダメージ';
+  el('result-hp-label').textContent = '残HP '+minHp+'〜'+maxHp+' / '+hp+'（'+percent(minHp)+'〜'+percent(maxHp)+'%）';
+  el('result-hp-safe').style.width = percent(minHp)+'%';
+  el('result-hp-range').style.width = percent(maxHp-minHp)+'%';
+  el('result-item-notes').textContent = itemNotes.join(' ／ ');
+  updateMobileResultSummary();
+}
+function showResult0(abName){
+  const hazard = getHazardInfo();
+  renderResultOverview({totalMn:0, totalMx:0}, '無効', window._defStats.hp, hazard.remaining, []);
+  el('hazard-summary').textContent = hazard.notes.join(' / ');
   el('dmg-num').textContent='0';
   el('dmg-range').textContent='特性「'+abName+'」により無効化';
   el('dmg-bar').style.width='0%';
@@ -4461,6 +4533,7 @@ function toggleAddMode(){
   if(!sec) return;
   const open=sec.style.display!=='none';
   sec.style.display=open?'none':'block';
+  if(btn) btn.setAttribute('aria-expanded', String(!open));
   if(btn) btn.textContent=open?'+ 加算計算を開く':'− 加算計算を閉じる';
 }
 function initAtk2(p){
@@ -4489,7 +4562,7 @@ function recalcAtk2(){
   const champ=isAtk2Champions();
   const atkVal=calcStat(p.atk,iv,evA,lv,nat.atk,champ);
   const spaVal=calcStat(p.spa,iv,evS,lv,nat.spa,champ);
-  window._atk2Stats={atk:atkVal,spa:spaVal};
+  window._atk2Stats={atk:atkVal,spa:spaVal,def:calcStat(p.def,iv,0,lv,nat.def||1,champ)};
   if(el('atk2-stat-atk')) el('atk2-stat-atk').textContent=atkVal;
   if(el('atk2-stat-spa')) el('atk2-stat-spa').textContent=spaVal;
 }
@@ -4519,11 +4592,10 @@ function calcAddDamage(){
   const judgeHp=Math.max(1,remainingHp);
   const r1=calcOneDamage(window._atkStats,window._atkBase,window._defStats,window._defBase,lv1,type1,cat1,hits1,pow1,item1,moveName1,atkAbility1);
   const r1b=pow1b?calcOneDamage(window._atkStats,window._atkBase,window._defStats,window._defBase,lv1,type1b,cat1b,hits1b,pow1b,item1b,moveName1b,atkAbility1):null;
-  const r2=calcOneDamage(window._atk2Stats,window._atk2Base,window._defStats,window._defBase,lv2,type2,cat2,hits2,pow2,item2,moveName2,'');
+  const r2=calcOneDamage(window._atk2Stats,window._atk2Base,window._defStats,window._defBase,lv2,type2,cat2,hits2,pow2,item2,moveName2,'',false);
   const totalMn=r1.mn+(r1b?r1b.mn:0)+r2.mn;
   const totalMx=r1.mx+(r1b?r1b.mx:0)+r2.mx;
   const pctMn=Math.round(totalMn/hp*100), pctMx=Math.round(totalMx/hp*100);
-  const judgeMn=Math.round(totalMn/judgeHp*100), judgeMx=Math.round(totalMx/judgeHp*100);
   const bar1w=Math.min(Math.round((r1.mx+(r1b?r1b.mx:0))/hp*100),100);
   const bar2w=Math.min(Math.round(r2.mx/hp*100),100);
   const addBox=el('add-result');
@@ -4543,13 +4615,13 @@ function calcAddDamage(){
     const koTag=el('add-ko-tag');
     if(koTag){
       if(remainingHp<=0) koTag.innerHTML='<span class="add-ko-tag add-ko1">場ダメでKO</span>';
-      else if(judgeMn>=100) koTag.innerHTML='<span class="add-ko-tag add-ko1">確定KO</span>';
-      else if(judgeMx>=100) koTag.innerHTML='<span class="add-ko-tag add-ko2">乱数KO</span>';
+      else if(totalMn>=judgeHp) koTag.innerHTML='<span class="add-ko-tag add-ko1">確定KO</span>';
+      else if(totalMx>=judgeHp) koTag.innerHTML='<span class="add-ko-tag add-ko2">乱数KO</span>';
       else koTag.innerHTML='<span class="add-ko-tag add-ko3">KO圏外</span>';
     }
   }
 }
-function calcOneDamage(atkSt,atkBase,defSt,defBase,lv,mtype,mcat,hits,power,itemKey,moveName='',abilityName=''){
+function calcOneDamage(atkSt,atkBase,defSt,defBase,lv,mtype,mcat,hits,power,itemKey,moveName='',abilityName='',useMainAttackerRank=true){
   const hitsInfo=parseHits(hits);
   const isFoulPlay = moveName==='イカサマ' && mcat==='物理';
   const isLowHpMove = moveName==='きしかいせい' || moveName==='じたばた';
@@ -4598,14 +4670,17 @@ function calcOneDamage(atkSt,atkBase,defSt,defBase,lv,mtype,mcat,hits,power,item
     abilityDmgMult*=1 + 0.1 * fainted;
   }
 
-  const rankTable=[2/8,2/7,2/6,2/5,2/4,2/3,1,3/2,4/2,5/2,6/2,7/2,8/2];
-  const atkRankVal = isBodyPress ? getStageValue('atk-extra-rank-def') : (isFoulPlay ? (parseInt(el('def-atk-rank')?.value||'0')||0) : getStageValue('atk-rank'));
-  const effAtk=Math.floor(atkStat*itemStatMult*rankTable[atkRankVal+6]);
-  const firstHit = calcBaseDamageRolls(lv, hitsPower, effAtk, defStat, stab, eff, itemMult, abilityDmgMult, 1);
+  let atkRankVal=useMainAttackerRank ? getStageValue(isBodyPress ? 'atk-extra-rank-def' : 'atk-rank') : 0;
+  if(isFoulPlay) atkRankVal=getStageValue('def-atk-rank');
+  const effAtk=calcRankedBattleStat(atkStat, atkRankVal, itemStatMult);
+  const defItemMult=defenseCategory==='特殊' ? HeldItemStats.multiplier(el('def-item')?.value,'spd') : 1;
+  const weatherStatMult=getDefenseWeatherMultiplier(el('atk-weather')?.value, defTypes, defenseCategory);
+  const effDef=calcRankedBattleStat(defStat, getStageValue('def-rank'), defItemMult, weatherStatMult);
+  const firstHit = calcBaseDamageRolls(lv, hitsPower, effAtk, effDef, stab, eff, itemMult, abilityDmgMult, 1);
   const parentalBondActive = abilityName==='おやこあい' && !isParentalBondBlocked(moveName, hitsInfo);
   if(parentalBondActive){
     const secondPower = Math.max(1, Math.floor(hitsPower * 0.25));
-    const secondHit = calcBaseDamageRolls(lv, secondPower, effAtk, defStat, stab, eff, itemMult, abilityDmgMult, 1);
+    const secondHit = calcBaseDamageRolls(lv, secondPower, effAtk, effDef, stab, eff, itemMult, abilityDmgMult, 1);
     return {
       mn:(firstHit.mn + secondHit.mn) * hitsInfo.min,
       mx:(firstHit.mx + secondHit.mx) * hitsInfo.max
@@ -4771,8 +4846,11 @@ function openCalcHistoryTab(){
 function mapRecordItemToCalcKey(itemName, moveType){
   const name=String(itemName||'');
   if(!name) return 'none';
-  if(name.includes('こだわりハチマキ')) return 'hachimaki';
-  if(name.includes('こだわりメガネ')) return 'megane';
+  const stat = HeldItemStats.statKey(name);
+  if(stat) return {atk:'hachimaki', spa:'megane', spd:'assaultvest'}[stat];
+  if(name.includes('しんかのきせき')) return 'def_1.5_kiseki';
+  if(name.includes('メタルパウダー')) return 'def_2_metaba';
+  if(name.includes('半減きのみ')) return 'def_0.5_handi';
   if(name.includes('いのちのたま')) return 'inochi';
   if(name.includes('たつじんのおび')) return 'tatsujin';
   if(name.includes('ものしりメガネ')) return 'monoshiri';
@@ -4786,6 +4864,21 @@ function mapRecordItemToCalcKey(itemName, moveType){
   if(effectType && effectType===moveType) return 'pangro';
   if(name.includes('ふといホネ')||name.includes('ふとい骨')) return 'hone';
   return 'none';
+}
+function setCalcHeldItem(side, itemName, label=itemName){
+  const select=el(side+'-item');
+  const empty=side==='atk' ? 'none' : '1';
+  let key=itemName;
+  if(!key || key==='none' || key==='1' || key==='なし') key=empty;
+  if(!Array.from(select.options).some(option=>option.value===key)){
+    const mapped=mapRecordItemToCalcKey(itemName, el('atk-move-type')?.value || '');
+    if(mapped!=='none') key=mapped;
+    if(!Array.from(select.options).some(option=>option.value===key)){
+      select.add(new Option(label, key));
+    }
+  }
+  select.value=key;
+  if(side==='atk') updateCalcMetronomeVisibility();
 }
 function getRecordCalcStats(rec, poke){
   const lv=Math.max(1, parseInt(rec?.lv)||50);
@@ -4876,10 +4969,9 @@ function calcInnerScanDamage(atkBase, atkStats, move, atkAbilityName, itemKey){
   const defenseCategory=getEffectiveDefenseCategory(moveName,mcat,atkStats,window._defStats);
   let atkStat=isBodyPress ? (atkStats.def||atkStats.atk) : (moveCategory==='物理'?atkStats.atk:atkStats.spa);
   if(isFoulPlay) atkStat=window._defStats.atk||atkStat;
-  let defStat=defenseCategory==='物理'?window._defStats.def:window._defStats.spd;
+  const defStat=defenseCategory==='物理'?window._defStats.def:window._defStats.spd;
   const defTypes=[window._defBase.type1,window._defBase.type2].filter(Boolean);
-  if(weather==='snow'&&defTypes.includes('こおり')&&defenseCategory==='物理') defStat=Math.floor(defStat*1.5);
-  if(weather==='sand'&&defTypes.includes('いわ')&&defenseCategory==='特殊') defStat=Math.floor(defStat*1.5);
+  const weatherStatMult=getDefenseWeatherMultiplier(weather, defTypes, defenseCategory);
   const eff=getTypeEff(mtype,defTypes, moveName || '', atkAbilityName);
   const atkTypes=getEffectiveAtkTypes(atkBase, atkAbilityName, mtype, moveName);
   let stab=atkTypes.includes(mtype)?1.5:1;
@@ -4952,15 +5044,15 @@ function calcInnerScanDamage(atkBase, atkStats, move, atkAbilityName, itemKey){
     });
   }
   if(defAbName==='パンクロック'&&abilityHasListedMove('パンクロック',moveName)) dmgMult*=0.5;
+  if(defenseCategory==='特殊') defStatMult*=HeldItemStats.multiplier(defItem,'spd');
   if(defItem==='def_1.5_kiseki') defStatMult*=1.5;
   if(defItem==='def_2_metaba'&&defenseCategory==='物理') defStatMult*=2;
   if(defAlly==='def_0.75_waza2') defStatMult*=(1/0.75);
   if(defItem==='def_0.5_handi') dmgMult*=0.5;
   if(defAlly==='def_0.75_fureka') dmgMult*=0.75;
   const defRank=Math.max(-6, Math.min(6, parseInt(el('def-rank')?.value)||0));
-  const RANK=[2/8,2/7,2/6,2/5,2/4,2/3,1,3/2,4/2,5/2,6/2,7/2,8/2];
-  const effAtk=Math.floor(atkStat*itemStatMult*atkStatMult);
-  const effDef=Math.floor(defStat*defStatMult*RANK[defRank+6]);
+  const effAtk=calcRankedBattleStat(atkStat, isFoulPlay ? getStageValue('def-atk-rank') : 0, itemStatMult*atkStatMult);
+  const effDef=calcRankedBattleStat(defStat, defRank, defStatMult, weatherStatMult);
   const effPow=Math.floor(power*powerMult*skinMult);
   const firstHit = calcBaseDamageRolls(parseInt((atkStats.lv)||50)||50, effPow, effAtk, effDef, stab, eff, itemMult, dmgMult, weatherDmgMult);
   let totalMn=firstHit.mn*hitsInfo.min;
@@ -4976,11 +5068,9 @@ function calcInnerScanDamage(atkBase, atkStats, move, atkAbilityName, itemKey){
   const judgeHp=Math.max(1, hazardInfo.remaining);
   const pctMn=Math.round(totalMn/hp*100);
   const pctMx=Math.round(totalMx/hp*100);
-  const judgeMn=Math.round(totalMn/judgeHp*100);
-  const judgeMx=Math.round(totalMx/judgeHp*100);
   let ko='';
-  if(judgeMn>=100) ko='確定1発';
-  else if(judgeMx>=100) ko='乱数1発';
+  if(totalMn>=judgeHp) ko='確定1発';
+  else if(totalMx>=judgeHp) ko='乱数1発';
   else return null;
   return {mn:totalMn,mx:totalMx,pctMn,pctMx,ko};
 }
@@ -5353,6 +5443,22 @@ function onSeasonFilterChange(){
 
 // ===== イベント設定 =====
 function bindAutoCalcEvents(){
+  for(const id of ['atk-search','def-search','atk-move-search']){
+    el(id).addEventListener('input',scheduleAutoCalc);
+  }
+  // An exact typed move can also be confirmed from the keyboard.
+  const moveInput = el('atk-move-search');
+  function confirmMove(){
+    const move = getCalcMoveMaster(moveInput.value.trim());
+    if(move && move.name !== selectedDamageMove) setAtkMove(move);
+  }
+  moveInput.addEventListener('blur',confirmMove);
+  moveInput.addEventListener('keydown',event=>{
+    if(event.key==='Enter' && !event.isComposing){
+      confirmMove();
+      el('atk-move-drop').classList.remove('show');
+    }
+  });
   const ids = [
     'atk-item','atk-metronome-count','atk-ally-ability','atk-burn','atk-current-hp-pct','atk-fainted-last-respects','atk-fainted-supreme','atk-other','atk-weather','atk-field',
     'def-item','def-wall','def-ally-ability','def-stealth-rock','def-spikes',
@@ -5572,107 +5678,60 @@ function switchForm(side, targetPoke){
 }
 
 // ===== コンテキスト表示制御（選択に応じた表示/非表示） =====
-// 対象要素を集めて一括で display 制御するだけ。HTMLのdiv構造は変更しない。
-function ctxVis(elOrId, show){
-  const e = typeof elOrId==='string' ? document.getElementById(elOrId) : elOrId;
-  if(!e) return;
-  e.style.display = show ? '' : 'none';
+// Group the actual form controls so changes continue to use the same inputs and listeners.
+function arrangeCalcStats(side, primaryStats){
+  const primary = el(side+'-primary-stats');
+  const others = el(side+'-other-stats');
+  const order = side==='atk' ? ['atk','spa','def'] : ['hp','def','spd','atk'];
+  const fields = order.map(stat=>el(side+'-ev-'+stat).closest('.calc-stat'));
+  fields.forEach(field=>{
+    const destination = primaryStats.includes(field.dataset.stat) ? primary : others;
+    if(field.parentElement!==destination) destination.appendChild(field);
+  });
+  el(side+'-other-stats-wrap').hidden = !others.childElementCount;
 }
-// label + 直後の兄弟（input/select/div）をまとめて表示/非表示
-function ctxVisLabel(labelId, show){
-  const lbl = document.getElementById(labelId);
-  if(!lbl) return;
-  lbl.style.display = show ? '' : 'none';
-  // label直後の兄弟要素1つだけ（input, select, div.slider-row等）を対象
-  const sib = lbl.nextElementSibling;
-  if(sib && sib.tagName!=='LABEL'){
-    sib.style.display = show ? '' : 'none';
+
+function updateConditionSummaries(){
+  for(const side of ['atk','def']){
+    const summary = el(side+'-condition-summary');
+    const active = [];
+    summary.closest('details').querySelectorAll('select, input[data-condition]').forEach(control=>{
+      if(control.closest('[hidden]')) return;
+      if(control.tagName==='SELECT'){
+        if(control.selectedIndex<=0) return;
+        const name=control.labels?.[0]?.textContent || '';
+        active.push(name+' '+control.selectedOptions[0].textContent);
+      }else if(Number(control.value)!==Number(control.dataset.conditionDefault || 0)){
+        const value=Number(control.value);
+        active.push(control.dataset.condition+' '+(value>0 && control.id.includes('rank')?'+':'')+value+(control.id.includes('hp-pct')?'%':''));
+      }
+    });
+    summary.textContent = active.length ? active.join(' ／ ') : '補正なし';
+    summary.classList.toggle('active', active.length>0);
   }
-}
-// real-stat-box 表示制御
-function ctxVisStatBox(side, show){
-  const boxes = document.querySelectorAll('#'+side+'-card ~ .real-stat-box, .card .real-stat-box');
-  // IDで特定: atk-stat-atk / def-stat-hp の親の親
-  const statEl = document.getElementById(side+'-stat-'+(side==='atk'?'atk':'hp'));
-  if(!statEl) return;
-  const box = statEl.closest('.real-stat-box');
-  if(box) box.style.display = show ? '' : 'none';
 }
 
 function updateContextSections(){
-  const atkPoke = !!window._atkBase;
-  const defPoke = !!window._defBase;
-  const moveName = (el('atk-move-search')?.value||'').trim();
-  const atkAbility = (el('atk-ability')?.value||'');
+  updateCalcMetronomeVisibility();
+  const move = el('atk-move-search').value.trim();
+  const category = el('atk-move-cat').value;
+  const foulPlay = move==='イカサマ' && category==='物理';
+  const variable = !['物理','特殊'].includes(category) || move==='シェルアームズ';
+  const physicalDefense = category==='物理' || isDefenseRefSpecialMove(move,category);
+  const attackStats = variable ? ['atk','spa'] : category==='特殊' ? ['spa'] : ['atk'];
+  const defenseStats = variable ? ['hp','def','spd'] : ['hp',physicalDefense?'def':'spd'];
 
-  // ===== 攻撃側 =====
-  // ステータス調整群（ポケモン選択後のみ表示）
-  ctxVisLabel('atk-label-lv', atkPoke);
-  ctxVisLabel('atk-label-nature', atkPoke);
-  ctxVisLabel('atk-label-iv', atkPoke);
-  ctxVis('atk-gamemode-wrap', atkPoke);
-  ctxVisLabel('atk-label-ev-atk', atkPoke);
-  ctxVisLabel('atk-label-ev-def', atkPoke);
-  ctxVisLabel('atk-label-ev-spa', atkPoke);
-  ctxVisStatBox('atk', atkPoke);
+  el('atk-settings').hidden = !window._atkBase;
+  el('def-settings').hidden = !window._defBase;
+  el('move-candidates').hidden = !window._atkBase && !move;
+  arrangeCalcStats('atk', foulPlay ? [] : isBodyPressMove(move,category) ? ['def'] : attackStats);
+  arrangeCalcStats('def', foulPlay ? [...defenseStats,'atk'] : defenseStats);
 
-  // 残HP%（きしかいせい/じたばた時のみ）
-  const isLowHp = moveName==='きしかいせい' || moveName==='じたばた';
-  ctxVis('atk-corr-hp-pct', isLowHp);
-
-  // ランク補正（ポケモン選択後のみ）
-  ctxVis('atk-corr-rank', atkPoke);
-
-  // 追加ランク（アシパ/ボディプレス時のみ）
-  const isExtraRank = moveName==='アシストパワー' || moveName==='つけあがる' || moveName==='ボディプレス';
-  ctxVis('atk-corr-extra-rank', isExtraRank);
-
-  // 技検索・持ち物（ポケモン選択後のみ）
-  ctxVisLabel('atk-label-move', atkPoke);
-  ctxVisLabel('atk-label-item', atkPoke);
-  // quick-chip-wrap と quick-note
-  const quickChip = document.getElementById('atk-move-quick');
-  if(quickChip) quickChip.style.display = atkPoke ? '' : 'none';
-  const quickNote = document.getElementById('atk-move-quick-note');
-  if(quickNote) quickNote.style.display = atkPoke ? '' : 'none';
-  // move-info
-  const moveInfo = document.getElementById('atk-move-info');
-  if(moveInfo && !atkPoke) moveInfo.style.display = 'none';
-
-  // 攻撃側補正セクション全体（ポケモン選択後のみ）
-  ctxVis('atk-corr-main', atkPoke);
-
-  // おはかまいり（技選択時のみ）
-  const isOhaka = moveName==='おはかまいり';
-  const faintedLastWrap = document.getElementById('atk-fainted-last-respects')?.closest('.corr-grid > div') || document.getElementById('atk-fainted-last-respects')?.parentElement;
-  if(faintedLastWrap) faintedLastWrap.style.display = isOhaka ? '' : 'none';
-
-  // そうだいしょう（特性選択時のみ）
-  const isSupreme = atkAbility==='そうだいしょう';
-  const supremeWrap = document.getElementById('atk-fainted-supreme')?.closest('.corr-grid > div') || document.getElementById('atk-fainted-supreme')?.parentElement;
-  if(supremeWrap) supremeWrap.style.display = isSupreme ? '' : 'none';
-
-  // ===== 防御側 =====
-  // ステータス調整群
-  ctxVisLabel('def-label-lv', defPoke);
-  ctxVisLabel('def-label-nature', defPoke);
-  ctxVisLabel('def-label-iv', defPoke);
-  ctxVis('def-gamemode-wrap', defPoke);
-  ctxVisLabel('def-label-ev-hp', defPoke);
-  ctxVisLabel('def-label-ev-atk', defPoke);
-  ctxVisLabel('def-label-ev-def', defPoke);
-  ctxVisLabel('def-label-ev-spd', defPoke);
-  ctxVisStatBox('def', defPoke);
-
-  // ランク補正（ポケモン選択後のみ）
-  ctxVis('def-corr-rank', defPoke);
-
-  // HPバー（ポケモン選択後のみ）
-  const hpWrap = document.querySelector('.hp-wrap');
-  if(hpWrap) hpWrap.style.display = defPoke ? '' : 'none';
-
-  // 防御側補正セクション全体（ポケモン選択後のみ）
-  ctxVis('def-corr-main', defPoke);
+  el('atk-corr-hp-pct').hidden = !['きしかいせい','じたばた'].includes(move);
+  el('atk-corr-extra-rank').hidden = !['アシストパワー','つけあがる','ボディプレス'].includes(move);
+  el('atk-fainted-last-respects').parentElement.hidden = move!=='おはかまいり';
+  el('atk-fainted-supreme').parentElement.hidden = el('atk-ability').value!=='そうだいしょう';
+  updateConditionSummaries();
 }
 
 function initContextUI(){
@@ -5681,7 +5740,7 @@ function initContextUI(){
 
 // ===== モバイル下部固定の結果UI =====
 
-function setMobileCalcSide(side){
+function setMobileCalcSide(side, scrollToCard=true){
   const target = side === 'def' ? 'def' : 'atk';
   const atkCard = document.querySelector('.calc-side-atk');
   const defCard = document.querySelector('.calc-side-def');
@@ -5691,166 +5750,73 @@ function setMobileCalcSide(side){
   if(defCard) defCard.classList.toggle('mobile-active', target === 'def');
   if(atkTab){
     atkTab.classList.toggle('active', target === 'atk');
+    atkTab.tabIndex = target==='atk' ? 0 : -1;
     atkTab.setAttribute('aria-selected', target === 'atk' ? 'true' : 'false');
   }
   if(defTab){
     defTab.classList.toggle('active', target === 'def');
+    defTab.tabIndex = target==='def' ? 0 : -1;
     defTab.setAttribute('aria-selected', target === 'def' ? 'true' : 'false');
   }
   try{ localStorage.setItem('pokeedge_calc_mobile_side', target); }catch(_){ }
   const tabs = document.querySelector('.mobile-calc-side-tabs');
-  if(window.matchMedia && window.matchMedia('(max-width:900px)').matches && tabs){
+  if(scrollToCard && window.matchMedia('(max-width:900px)').matches && tabs){
     tabs.scrollIntoView({block:'start', behavior:'smooth'});
   }
 }
 function initMobileCalcSideTabs(){
+  document.querySelector('.mobile-calc-side-tabs').addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const currentIsAtk = event.target.id==='mobile-calc-tab-atk';
+    const side = event.key==='Home' ? 'atk' : event.key==='End' ? 'def' : currentIsAtk ? 'def' : 'atk';
+    setMobileCalcSide(side,false);
+    el('mobile-calc-tab-'+side).focus();
+  });
   let saved = 'atk';
   try{ saved = localStorage.getItem('pokeedge_calc_mobile_side') || 'atk'; }catch(_){ }
-  setMobileCalcSide(saved === 'def' ? 'def' : 'atk');
+  setMobileCalcSide(saved === 'def' ? 'def' : 'atk',false);
 }
 
 function toggleMobileResult(){
-  const col=document.getElementById('calc-result-col');
-  if(!col) return;
-  // PCレイアウト中(mobile-floating未付与)は無視
+  const col=el('calc-result-col');
   if(!col.classList.contains('mobile-floating')) return;
   col.classList.toggle('open');
+  applyMobileResultMode();
 }
 function updateMobileResultSummary(){
-  const sumEl=document.getElementById('mobile-result-handle-summary');
-  if(!sumEl) return;
-  const pct=(document.getElementById('dmg-pct')?.textContent||'').trim();
-  const koRaw=(document.getElementById('ko-tag')?.textContent||'').trim();
-  const ko=koRaw.replace(/\s+/g,' ');
-  const box=document.getElementById('result-box');
-  const shown=box && box.classList.contains('show');
+  const shown = el('result-box').classList.contains('show');
+  const text = shown
+    ? el('result-percent').textContent+' ・ '+el('result-ko').textContent
+    : el('result-prompt').textContent;
+  el('mobile-result-handle-summary').textContent = text;
   applyMobileResultMode();
-  if(!shown || !pct || pct==='0%'){
-    sumEl.innerHTML='<span style="color:var(--text2);">ダメージ計算結果</span>';
-    return;
-  }
-  const koHtml=ko?`<span class="mrh-ko">${ko}</span>`:'';
-  sumEl.innerHTML=`<span class="mrh-pct">${pct}</span>${koHtml}`;
 }
 function applyMobileResultMode(){
-  const col=document.getElementById('calc-result-col');
-  if(!col) return;
-  const isMobile=window.matchMedia('(max-width:1079px)').matches;
-  const box=document.getElementById('result-box');
-  const shown=!!(box && box.classList.contains('show'));
-  if(isMobile){
-    col.classList.add('mobile-floating');
-    col.classList.toggle('has-result', shown);
-    document.body.classList.toggle('has-mobile-result', shown);
-    document.body.classList.toggle('has-calc-result', shown);
-    if(!shown) col.classList.remove('open');
-  } else {
-    col.classList.remove('mobile-floating','open','has-result');
-    document.body.classList.remove('has-mobile-result','has-calc-result');
-  }
+  const col = el('calc-result-col');
+  const mobile = window.matchMedia('(max-width:1079px)').matches;
+  const shown = el('result-box').classList.contains('show');
+  col.classList.toggle('mobile-floating', mobile);
+  col.classList.toggle('has-result', mobile && shown);
+  if(!mobile) col.classList.remove('open');
+  const expanded = col.classList.contains('open');
+  el('mobile-result-handle').setAttribute('aria-expanded',String(expanded));
+  col.querySelector('.mobile-result-scroll').inert = mobile && !expanded;
+  document.body.classList.toggle('has-mobile-result',mobile);
+  document.body.classList.toggle('has-calc-result',mobile && shown);
 }
 function initMobileResultUI(){
-  applyMobileResultMode();
   window.addEventListener('resize', applyMobileResultMode);
-  updateMobileResultSummary();
-  // 結果ボックス内のDOM変化を監視してサマリーを更新
-  const box=document.getElementById('result-box');
-  if(box && 'MutationObserver' in window){
-    const mo=new MutationObserver(()=>updateMobileResultSummary());
-    mo.observe(box,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style']});
-  }
+  showCalcPrompt(getMissingSelectionPrompt(getCurrentDamageSetupSelection()));
 }
 </script>
 <script>
-// ===== テーマ切替 =====
-var THEMES = {
-  dark:  {'--bg':'#07090f','--bg2':'#0b0e1a','--panel':'#0f1423','--border':'#1a2540','--border2':'#243356','--accent':'#00c8f0','--accent2':'#ff3060','--accent3':'#ffc800','--green':'#00e676','--text':'#d8e8ff','--text2':'#4a6080','--text3':'#7a90b0'},
-  light: {'--bg':'#e8f4f8','--bg2':'#d0e8f0','--panel':'#f4fbff','--border':'#90c8e0','--border2':'#60a8cc','--accent':'#0066aa','--accent2':'#cc1040','--accent3':'#cc7700','--green':'#007744','--text':'#051828','--text2':'#2a5070','--text3':'#0a3050'}
-};
-function applyTheme(theme){
-  var vars=THEMES[theme]||THEMES.dark, root=document.documentElement.style;
-  for(var k in vars) root.setProperty(k,vars[k]);
-  localStorage.setItem('pokeedge_theme',theme);
-  var btn=document.getElementById('theme-btn');
-  if(btn) btn.textContent=theme==='light'?'🌙':'☀️';
-  document.documentElement.setAttribute('data-theme',theme);
-}
-function toggleTheme(){
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  applyTheme(t==='dark'?'light':'dark');
-}
-(function(){
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  var vars=THEMES[t]||THEMES.dark, root=document.documentElement.style;
-  for(var k in vars) root.setProperty(k,vars[k]);
-  document.documentElement.setAttribute('data-theme',t);
-})();
 
 function toggleNav(){var nav=document.querySelector('.header-nav');var hb=document.getElementById('hamburger');var ov=document.getElementById('nav-overlay');if(!nav)return;nav.classList.toggle('open');hb.classList.toggle('open');ov.classList.toggle('show');}
 function closeNav(){var nav=document.querySelector('.header-nav');var hb=document.getElementById('hamburger');var ov=document.getElementById('nav-overlay');if(!nav)return;nav.classList.remove('open');hb.classList.remove('open');ov.classList.remove('show');}
 </script>
 
-<script>
-(function(){
-  function setupMobileGuideCollapse(){
-    var guides = Array.prototype.slice.call(document.querySelectorAll('.page-guide, .page-info-card'));
-    guides.forEach(function(guide){
-      if(guide.dataset.mobileGuideReady === '1') return;
-      guide.dataset.mobileGuideReady = '1';
-      guide.classList.add('mobile-collapsible-guide', 'is-mobile-guide-collapsed');
 
-      var body = document.createElement('div');
-      body.className = 'mobile-guide-body';
-      while(guide.firstChild){
-        body.appendChild(guide.firstChild);
-      }
-
-      var titleNode = body.querySelector('.guide-title, .page-info-title, h2, h1');
-      var titleText = titleNode && titleNode.textContent ? titleNode.textContent.trim() : 'このページの使い方';
-
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'mobile-guide-toggle';
-      button.setAttribute('aria-expanded', 'false');
-
-      var label = document.createElement('span');
-      label.className = 'mobile-guide-toggle-label';
-      label.textContent = 'このページの使い方';
-
-      var title = document.createElement('span');
-      title.className = 'mobile-guide-toggle-title';
-      title.textContent = titleText;
-
-      var action = document.createElement('span');
-      action.className = 'mobile-guide-toggle-action';
-      action.textContent = '開く';
-
-      button.appendChild(label);
-      button.appendChild(title);
-      button.appendChild(action);
-
-      var toggleRow = document.createElement('div');
-      toggleRow.className = 'mobile-guide-toggle-row';
-      toggleRow.appendChild(button);
-
-      guide.appendChild(toggleRow);
-      guide.appendChild(body);
-
-      button.addEventListener('click', function(){
-        var collapsed = guide.classList.toggle('is-mobile-guide-collapsed');
-        button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        action.textContent = collapsed ? '開く' : '閉じる';
-      });
-    });
-  }
-
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', setupMobileGuideCollapse);
-  }else{
-    setupMobileGuideCollapse();
-  }
-})();
-</script>
 
 </body>
 </html>

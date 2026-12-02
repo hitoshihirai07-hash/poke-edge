@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-adsense-account" content="ca-pub-7687416670736373">
 <title>PokeEdge | クイック技ダメージ</title>
@@ -14,13 +15,9 @@
 <meta name="description" content="ポケモンと相手を選び、4つの技のダメージ・割合・確定数・相性・急所や持ち物による変化をまとめて確認できるクイック技ダメージページ。">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-sync.js"></script>
+<script src="held-item-stats.js"></script>
 <script src="usage-tracker.js"></script>
-<script>
-(function(){
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  document.documentElement.setAttribute('data-theme',t);
-})();
-</script>
+
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -290,6 +287,7 @@ footer{text-align:center;color:var(--text3);font-size:11px;padding:26px 12px 34p
   .btn{min-height:42px;}
 }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body class="quick-tab-attacker">
 <header>
@@ -311,7 +309,7 @@ footer{text-align:center;color:var(--text3);font-size:11px;padding:26px 12px 34p
     <a class="nav-btn" href="blog.html">記事</a>
     <a class="nav-btn" href="policy.html">サイト情報</a>
   </nav>
-  <button class="theme-toggle" id="theme-btn" type="button" onclick="quickToggleTheme()">☀️</button>
+  <button class="theme-toggle" id="theme-btn" type="button" onclick="toggleTheme()">☀️</button>
   <button class="hamburger" id="hamburger" type="button" aria-label="メニュー"><span></span><span></span><span></span></button>
 </header>
 <div class="nav-overlay" id="nav-overlay"></div>
@@ -922,7 +920,7 @@ function renderSelfEditor(){
 
     <div class="editor-grid two">
       <div><div class="label">特性</div><select class="select" onchange="setSlotField('self',${activeSelfIndex},'ability',this.value)">${abilityOptions}</select></div>
-      <div><div class="label">持ち物（攻撃側のみ反映）</div><input class="input" list="item-datalist" value="${escapeAttr(slot.item||'')}" onchange="setSlotField('self',${activeSelfIndex},'item',this.value)" placeholder="持ち物を検索"></div>
+      <div><div class="label">持ち物</div><input class="input" list="item-datalist" value="${escapeAttr(slot.item||'')}" onchange="setSlotField('self',${activeSelfIndex},'item',this.value)" placeholder="持ち物を検索"></div>
     </div>
 
     <div class="section-label">努力値</div>
@@ -1409,8 +1407,6 @@ function getAttackItemMultiplier(item, moveType, category, eff, atkSlot=null){
   const text = normalizeItemText(item);
   const effect = getItemEffectText(item);
   if(!text) return 1;
-  if(text.includes('こだわりハチマキ') && category==='物理') return 1.5;
-  if(text.includes('こだわりメガネ') && category==='特殊') return 1.5;
   if(text.includes('いのちのたま')) return 1.3;
   if(text.includes('たつじんのおび') && eff > 1) return 1.2;
   if(text.includes('ものしりメガネ') && category === '特殊') return 1.1;
@@ -1424,7 +1420,9 @@ function getAttackItemStatInfo(atkSlot, category, moveName){
   const item = normalizeItemText(atkSlot?.item || '');
   const pokeName = String(atkSlot?.poke?.name || atkSlot?.pokeName || '').trim();
   const notes = [];
-  let mult = 1;
+  const physical = category === '物理';
+  let mult = HeldItemStats.multiplier(item, physical ? 'atk' : 'spa');
+  if(mult !== 1) notes.push(physical ? 'こだわりハチマキ（攻撃補正×1.5）' : 'こだわりメガネ（特攻補正×1.5）');
   if(item.includes('でんきだま') && pokeName === 'ピカチュウ' && (category === '物理' || category === '特殊') && !['ボディプレス','イカサマ'].includes(String(moveName || '').trim())){
     mult *= 2;
     notes.push('でんきだま: ピカチュウの攻撃・特攻2倍');
@@ -1593,6 +1591,11 @@ function calcDamageResult(atkSlot, moveName, defSlot, weather, field){
   defenseStat = quickApplyStage(defenseStat, defenseRankStage);
   if(defSlot.ability==='ファーコート' && defenseCategory==='物理') defenseStat *= 2;
   defenseStat = Math.floor(defenseStat * getWeatherDefenseMult(weather, defTypes, defenseCategory));
+  const defenseItemStatMult = HeldItemStats.multiplier(defSlot.item, defenseRankStat);
+  if(defenseItemStatMult !== 1){
+    defenseStat = Math.floor(defenseStat * defenseItemStatMult);
+    baseNotes.push('とつげきチョッキ（特防×1.5）');
+  }
   const statMult = getAttackAbilityStatMult(atkSlot.ability, rawCategory, weather, resolvedType.type, isBodyPress);
   const powerMult = abilityPowerInfo.mult * resolvedType.skin * getAuraModifier(resolvedType.type, atkSlot.ability, defSlot.ability) * fieldDamageInfo.powerMult;
   const weatherMoveMult = getWeatherMoveMult(weather, resolvedType.type);
@@ -1670,10 +1673,6 @@ function calcDamageResult(atkSlot, moveName, defSlot, weather, field){
 function getKOTag(minDmg, maxDmg, hp){ if(minDmg>=hp) return '確1'; if(maxDmg>=hp) return '乱1'; if(minDmg*2>=hp) return '確2'; if(maxDmg*2>=hp) return '乱2'; if(minDmg*3>=hp) return '確3'; if(maxDmg*3>=hp) return '乱3'; return '4発以上'; }
 
 
-const QUICK_THEMES = {
-  dark:{"--bg":"#07090f","--bg2":"#0b0e1a","--panel":"#0f1423","--panel2":"#11182b","--panel3":"#151d33","--border":"#1a2540","--border2":"#243356","--accent":"#00c8f0","--accent2":"#ff3060","--accent3":"#ffc800","--green":"#00e676","--text":"#d8e8ff","--text2":"#7f94b4","--text3":"#4a6080"},
-  light:{"--bg":"#edf5f9","--bg2":"#ffffff","--panel":"#f8fbff","--panel2":"#f2f8fc","--panel3":"#e8f3fa","--border":"#8fb8d0","--border2":"#5f93b3","--accent":"#005f9e","--accent2":"#b80f3e","--accent3":"#a85d00","--green":"#006f42","--text":"#071b2c","--text2":"#35536e","--text3":"#5d7890"}
-};
 
 const QUICK_STAT_LABELS = {hp:'HP', atk:'攻撃', def:'防御', spa:'特攻', spd:'特防', spe:'素早さ'};
 const QUICK_BATTLE_STATS = ['atk','def','spa','spd','spe'];
@@ -1697,16 +1696,6 @@ function quickEmptySlot(role){
 }
 function quickSlot(role){ return role === 'attacker' ? quickState.attacker : quickState.defender; }
 function quickOtherRole(role){ return role === 'attacker' ? 'defender' : 'attacker'; }
-function quickApplyTheme(theme){
-  var vars = QUICK_THEMES[theme] || QUICK_THEMES.dark;
-  var root = document.documentElement.style;
-  for(var k in vars) root.setProperty(k, vars[k]);
-  localStorage.setItem('pokeedge_theme', theme);
-  document.documentElement.setAttribute('data-theme', theme);
-  var btn = document.getElementById('theme-btn');
-  if(btn) btn.textContent = theme === 'light' ? '🌙' : '☀️';
-}
-function quickToggleTheme(){ quickApplyTheme((localStorage.getItem('pokeedge_theme') || 'dark') === 'dark' ? 'light' : 'dark'); }
 function quickToggleNav(){
   const nav=document.getElementById('header-nav'); const ham=document.getElementById('hamburger'); const ov=document.getElementById('nav-overlay');
   if(!nav||!ham||!ov) return;
@@ -2779,7 +2768,6 @@ function quickAttachEvents(){
   document.getElementById('nav-overlay')?.addEventListener('click', quickCloseNav);
 }
 window.onload = async()=>{
-  quickApplyTheme(localStorage.getItem('pokeedge_theme') || 'dark');
   await loadGameData();
   await quickLoadSources();
   quickBuildDataLists();

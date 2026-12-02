@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-adsense-account" content="ca-pub-7687416670736373">
 <title>構築アシスト | PokeEdge</title>
@@ -16,22 +17,6 @@
 <script src="supabase-sync.js"></script>
 <script src="usage-tracker.js"></script>
 <script src="ranking-season-helper.js"></script>
-<script>
-(function(){
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  document.documentElement.setAttribute('data-theme',t);
-})();
-</script>
-<script>
-(function(){
-  var dark={'--bg':'#07090f','--bg2':'#0b0e1a','--panel':'#0f1423','--panel2':'#151d31','--border':'#1a2540','--border2':'#243356','--accent':'#00c8f0','--accent2':'#ff3060','--accent3':'#ffc800','--green':'#00e676','--text':'#d8e8ff','--text2':'#8ca2bd','--text3':'#b7c8dd'};
-  var light={'--bg':'#e8f4f8','--bg2':'#d0e8f0','--panel':'#f4fbff','--panel2':'#ffffff','--border':'#90c8e0','--border2':'#60a8cc','--accent':'#0066aa','--accent2':'#cc1040','--accent3':'#cc7700','--green':'#007744','--text':'#051828','--text2':'#2a5070','--text3':'#0a3050'};
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  var vars=t==='light'?light:dark;
-  var root=document.documentElement.style;
-  for(var k in vars)root.setProperty(k,vars[k]);
-})();
-</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -209,6 +194,7 @@ footer{border-top:1px solid var(--border);padding:18px 20px;display:flex;align-i
 }
 
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <header>
@@ -875,11 +861,9 @@ async function init(){
   renderAll();
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))closeSuggest();});
-function toggleTheme(){var root=document.documentElement;var current=root.getAttribute('data-theme')||'dark';var next=current==='dark'?'light':'dark';localStorage.setItem('pokeedge_theme',next);location.reload();}
-function updateThemeBtn(){var btn=document.getElementById('theme-btn');if(!btn)return;var t=localStorage.getItem('pokeedge_theme')||'dark';btn.textContent=t==='dark'?'🌙':'☀️';}
 function toggleNav(){var nav=document.getElementById('main-nav');var hb=document.getElementById('hamburger');var ov=document.getElementById('nav-overlay');if(!nav)return;nav.classList.toggle('open');hb.classList.toggle('open');ov.classList.toggle('show');}
 function closeNav(){var nav=document.getElementById('main-nav');var hb=document.getElementById('hamburger');var ov=document.getElementById('nav-overlay');if(!nav)return;nav.classList.remove('open');hb.classList.remove('open');ov.classList.remove('show');}
-document.addEventListener('DOMContentLoaded',()=>{updateThemeBtn();init();document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{if(window.innerWidth<=768)closeNav();}));});
+document.addEventListener('DOMContentLoaded',()=>{init();document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{if(window.innerWidth<=768)closeNav();}));});
 </script>
 
 <script>

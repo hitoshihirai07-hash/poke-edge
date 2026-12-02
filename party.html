@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-adsense-account" content="ca-pub-7687416670736373">
 <title>パーティ管理 | PokeEdge</title>
@@ -14,22 +15,6 @@
 <meta name="robots" content="index, follow">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-sync.js"></script>
-<script>
-(function(){
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  document.documentElement.setAttribute('data-theme',t);
-})();
-</script>
-<script>
-(function(){
-  var dark={'--bg':'#07090f','--bg2':'#0b0e1a','--panel':'#0f1423','--border':'#1a2540','--border2':'#243356','--accent':'#00c8f0','--accent2':'#ff3060','--accent3':'#ffc800','--green':'#00e676','--text':'#d8e8ff','--text2':'#4a6080','--text3':'#7a90b0'};
-  var light={'--bg':'#e8f4f8','--bg2':'#d0e8f0','--panel':'#f4fbff','--border':'#90c8e0','--border2':'#60a8cc','--accent':'#0066aa','--accent2':'#cc1040','--accent3':'#cc7700','--green':'#007744','--text':'#051828','--text2':'#2a5070','--text3':'#0a3050'};
-  var t=localStorage.getItem('pokeedge_theme')||'dark';
-  var vars=t==='light'?light:dark;
-  var root=document.documentElement.style;
-  for(var k in vars)root.setProperty(k,vars[k]);
-})();
-</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -754,6 +739,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
 
 </style>
 <script src="usage-tracker.js"></script>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <header>
@@ -1036,7 +1022,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
           <div class="add-section party-side-panel">
             <div class="add-section-title">登録済みから選ぶ</div>
             <div style="display:flex;gap:0;margin-bottom:10px;border-bottom:1px solid var(--border);">
-              <button id="tab-btn-reg" onclick="switchAddTab('reg')" style="flex:1;padding:8px;background:var(--accent);color:#000;border:none;font-family:'Noto Sans JP',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">登録済みから選ぶ</button>
+              <button id="tab-btn-reg" onclick="switchAddTab('reg')" style="flex:1;padding:8px;background:var(--accent);color:var(--on-accent,#000);border:none;font-family:'Noto Sans JP',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">登録済みから選ぶ</button>
               <button id="tab-btn-direct" onclick="switchAddTab('direct')" style="flex:1;padding:8px;background:var(--bg2);color:var(--text2);border:none;font-family:'Noto Sans JP',sans-serif;font-size:11px;cursor:pointer;">名前/タイプ＋登録確認</button>
             </div>
 
@@ -1180,6 +1166,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
   <div class="footer-text">非公式ファンサイト / Unofficial Fan Tool<br>ポケモン1210種・技520種対応</div>
   <div style="font-size:10px;"><a href="policy.html" style="color:var(--text2);text-decoration:none;">プライバシーポリシー / 利用規約</a></div>
 </footer>
+<script src="held-item-stats.js"></script>
 <script src="ranking-season-helper.js"></script>
 
 <script>
@@ -2471,7 +2458,8 @@ function recalcAtk() {
   document.getElementById('atk-ev-atk-disp').textContent = evA;
   document.getElementById('atk-ev-spa-disp').textContent = evS;
   document.getElementById('atk-iv-disp').textContent = iv;
-  window._atkStats = {atk: atkVal, spa: spaVal};
+  const evDef = Number(document.getElementById('atk-ev-def')?.value || 0);
+  window._atkStats = {atk: atkVal, def: calcStat(p.def, iv, evDef, lv, nat.def || 1), spa: spaVal};
 }
 
 // ===== 防御側初期化 =====
@@ -2510,7 +2498,8 @@ function recalcDef() {
   document.getElementById('def-iv-disp').textContent = iv;
 
   document.getElementById('hp-disp').textContent = `${hpVal} / ${hpVal}`;
-  window._defStats = {hp: hpVal, def: defVal, spd: spdVal};
+  const evAtk = Number(document.getElementById('def-ev-atk')?.value || 0);
+  window._defStats = {hp: hpVal, atk: calcStat(p.atk, iv, evAtk, lv, nat.atk || 1), def: defVal, spd: spdVal};
 }
 
 // ===== 技リスト =====
@@ -2538,8 +2527,6 @@ function partyGetMetronomeCount(){ const el=document.getElementById('atk-metrono
 function partyAttackItemMultiplier(itemKey, moveType, category, eff){
   const key=partyNormalizeItemKey(itemKey);
   if(!key || key==='none' || key==='1') return 1;
-  if(key==='hachimaki' || key.includes('こだわりハチマキ')) return category==='物理' ? 1.5 : 1;
-  if(key==='megane' || key.includes('こだわりメガネ')) return category==='特殊' ? 1.5 : 1;
   if(key==='inochi' || key.includes('いのちのたま')) return 1.3;
   if(key==='tatsujin' || key.includes('たつじんのおび')) return eff>1 ? 1.2 : 1;
   if(key==='monoshiri' || key.includes('ものしりメガネ')) return category==='特殊' ? 1.1 : 1;
@@ -2566,56 +2553,17 @@ function calcDamage() {
   const mcat  = sel.dataset.cat;
   if(!power) { alert('この技はダメージ技ではありません'); return; }
 
-  const p = window._defBase;
   if(!window._atkStats || !window._defStats) { alert('ポケモンを両方選択してください'); return; }
 
   const lv = parseInt(document.getElementById('atk-lv').value)||50;
 
-  // 攻撃側ステータス（技分類で自動選択）
-  const atkStat = mcat==='物理' ? window._atkStats.atk : window._atkStats.spa;
-  // 防御側ステータス
-  const defStat = mcat==='物理' ? window._defStats.def : window._defStats.spd;
-  const hp      = window._defStats.hp;
-
-  // タイプ相性（防御側）
-  const defPoke  = window._defBase;
-  const defTypes = defPoke ? [defPoke.type1, defPoke.type2].filter(Boolean) : [];
-  const eff      = getTypeEff(mtype, defTypes, '', document.getElementById('atk-ability')?.value || '');
-
-  // STAB（タイプ一致補正）: 技タイプ(漢字) → ポケモンタイプ(ひらがな/カタカナ) 変換して照合
-  const MOVE_TYPE_TO_POKE = {
-    '炎':'ほのお','水':'みず','電気':'でんき','草':'くさ','氷':'こおり',
-    '格闘':'かくとう','毒':'どく','地面':'じめん','飛行':'ひこう','虫':'むし',
-    '岩':'いわ','悪':'あく','鋼':'はがね',
-    'ノーマル':'ノーマル','エスパー':'エスパー','ゴースト':'ゴースト',
-    'ドラゴン':'ドラゴン','フェアリー':'フェアリー'
-  };
-  const atkPoke = window._atkBase;
-  const atkTypes = atkPoke ? [atkPoke.type1, atkPoke.type2].filter(Boolean) : [];
-  const moveTypeInPoke = MOVE_TYPE_TO_POKE[mtype] || mtype;
-  const stab = atkTypes.includes(moveTypeInPoke) ? 1.5 : 1;
-
-  // 持ち物・特性倍率
-  const itemKey = document.getElementById('atk-item') ? document.getElementById('atk-item').value : 'none';
-  const itemMult = partyAttackItemMultiplier(itemKey, mtype, mcat, eff);
-  const abilityPowerMult = partyAttackAbilityPowerMultiplier(document.getElementById('atk-ability')?.value || '', mtype);
-  const effectivePower = Math.max(1, Math.floor(power * abilityPowerMult));
-
-  // 公式ダメージ計算式
-  // Step1: floor(Lv×2/5+2)
-  const step1 = Math.floor(lv * 2 / 5 + 2);
-  // Step2: floor( floor(step1 × power × atkStat / defStat) / 50 ) + 2
-  const step2 = Math.floor(Math.floor(step1 * effectivePower * atkStat / defStat) / 50) + 2;
-  // Step3: × 持ち物補正 → floor
-  const step3 = Math.floor(step2 * itemMult);
-  // Step4: × STAB → floor
-  const step4 = Math.floor(step3 * stab);
-  // Step5: 乱数(0.85〜1.00)→ floor → × タイプ相性 → floor → × hits
-  const rolls = Array.from({length:16}, (_,i) => Math.floor(step4 * (85+i) / 100));
-  const damages = rolls.map(d => Math.floor(d * eff) * hits);
-
-  const mn = damages[0];
-  const mx = damages[15];
+  const hp = window._defStats.hp;
+  const moveName = MOVES_DATA[Number(sel.value)]?.name || '';
+  const {damages, mn, mx, stab, eff} = calcOneDamage(
+    window._atkStats, window._atkBase, window._defStats, window._defBase, lv,
+    mtype, mcat, hits, power, document.getElementById('atk-item')?.value,
+    document.getElementById('atk-ability')?.value, moveName, document.getElementById('def-item')?.value
+  );
   const pmx = Math.round((mx/hp)*100);
   const pmn = Math.round((mn/hp)*100);
 
@@ -2690,7 +2638,8 @@ function recalcAtk2() {
   document.getElementById('atk2-ev-atk-disp').textContent = evA;
   document.getElementById('atk2-ev-spa-disp').textContent = evS;
   document.getElementById('atk2-iv-disp').textContent = iv;
-  window._atk2Stats = {atk: atkVal, spa: spaVal};
+  const evDef = Number(document.getElementById('atk2-ev-def')?.value || 0);
+  window._atk2Stats = {atk: atkVal, def: calcStat(p.def, iv, evDef, lv, nat.def || 1), spa: spaVal};
 }
 
 // 技検索（加算用）
@@ -2745,10 +2694,14 @@ const MOVE_TYPE_TO_POKE2 = {
   'ドラゴン':'ドラゴン','フェアリー':'フェアリー'
 };
 
-function calcOneDamage(atkStats, atkBase, defStats, defBase, lv, mtype, mcat, mhits, mpower, itemKey, attackerAbility='') {
-  const atkStat = mcat==='物理' ? atkStats.atk : atkStats.spa;
-  const defStat = mcat==='物理' ? defStats.def  : defStats.spd;
-  const hp      = defStats.hp;
+function calcOneDamage(atkStats, atkBase, defStats, defBase, lv, mtype, mcat, mhits, mpower, itemKey, attackerAbility='', moveName='', defenderItem='') {
+  const attackKey = mcat==='物理' ? 'atk' : 'spa';
+  const defenseKey = mcat==='物理' || ['サイコショック','サイコブレイク','しんぴのつるぎ'].includes(moveName) ? 'def' : 'spd';
+  let attack = atkStats[attackKey];
+  if(moveName==='ボディプレス') attack = atkStats.def;
+  if(moveName==='イカサマ') attack = defStats.atk;
+  const atkStat = Math.floor(attack * HeldItemStats.multiplier(itemKey, attackKey));
+  const defStat = Math.floor(defStats[defenseKey] * HeldItemStats.multiplier(defenderItem, defenseKey));
   const defTypes = defBase ? [defBase.type1, defBase.type2].filter(Boolean) : [];
   const eff      = getTypeEff(mtype, defTypes, '', attackerAbility);
   const atkTypes = atkBase ? [atkBase.type1, atkBase.type2].filter(Boolean) : [];
@@ -2799,9 +2752,13 @@ function calcAddDamage() {
   const hp = window._defStats.hp;
 
   // 各ダメージ計算
-  const r1  = calcOneDamage(window._atkStats,  window._atkBase,  window._defStats, window._defBase, lv1, type1,  cat1,  hits1,  pow1,  item1);
-  const r1b = pow1b ? calcOneDamage(window._atkStats, window._atkBase, window._defStats, window._defBase, lv1, type1b, cat1b, hits1b, pow1b, item1b) : null;
-  const r2  = calcOneDamage(window._atk2Stats, window._atk2Base, window._defStats, window._defBase, lv2, type2,  cat2,  hits2,  pow2,  item2);
+  const move1name  = document.getElementById('atk-move-search').value  || '技1';
+  const move1bname = document.getElementById('atk1b-move-search').value || '';
+  const move2name  = document.getElementById('atk2-move-search').value  || '技(2体目)';
+  const defenderItem = document.getElementById('def-item')?.value;
+  const r1  = calcOneDamage(window._atkStats,  window._atkBase,  window._defStats, window._defBase, lv1, type1,  cat1,  hits1,  pow1,  item1, '', move1name, defenderItem);
+  const r1b = pow1b ? calcOneDamage(window._atkStats, window._atkBase, window._defStats, window._defBase, lv1, type1b, cat1b, hits1b, pow1b, item1b, '', move1bname, defenderItem) : null;
+  const r2  = calcOneDamage(window._atk2Stats, window._atk2Base, window._defStats, window._defBase, lv2, type2,  cat2,  hits2,  pow2,  item2, '', move2name, defenderItem);
 
   // 合計（最小同士・最大同士）
   const totalMn = r1.mn + (r1b ? r1b.mn : 0) + r2.mn;
@@ -2823,9 +2780,6 @@ function calcAddDamage() {
 
   const atkName1 = window._atkBase  ? window._atkBase.name  : '1体目';
   const atkName2 = window._atk2Base ? window._atk2Base.name : '2体目';
-  const move1name  = document.getElementById('atk-move-search').value  || '技1';
-  const move1bname = document.getElementById('atk1b-move-search').value || '';
-  const move2name  = document.getElementById('atk2-move-search').value  || '技(2体目)';
 
   let breakdown = `<span style="color:var(--accent);">■ ${atkName1} / ${move1name}</span>　${r1.mn}〜${r1.mx}ダメージ（${Math.round(r1.mn/hp*100)}〜${Math.round(r1.mx/hp*100)}%）`;
   if(r1b) breakdown += `<br><span style="color:var(--accent);">■ ${atkName1} / ${move1bname}</span>　${r1b.mn}〜${r1b.mx}ダメージ（${Math.round(r1b.mn/hp*100)}〜${Math.round(r1b.mx/hp*100)}%）`;
@@ -3012,10 +2966,10 @@ function switchAddTab(tab) {
   document.getElementById('tab-reg').style.display    = isReg ? '' : 'none';
   document.getElementById('tab-direct').style.display = isReg ? 'none' : '';
   document.getElementById('tab-btn-reg').style.background    = isReg ? 'var(--accent)' : 'var(--bg2)';
-  document.getElementById('tab-btn-reg').style.color         = isReg ? '#000' : 'var(--text2)';
+  document.getElementById('tab-btn-reg').style.color         = isReg ? 'var(--on-accent,#000)' : 'var(--text2)';
   document.getElementById('tab-btn-reg').style.fontWeight    = isReg ? '700' : 'normal';
   document.getElementById('tab-btn-direct').style.background = isReg ? 'var(--bg2)' : 'var(--accent)';
-  document.getElementById('tab-btn-direct').style.color      = isReg ? 'var(--text2)' : '#000';
+  document.getElementById('tab-btn-direct').style.color      = isReg ? 'var(--text2)' : 'var(--on-accent,#000)';
   document.getElementById('tab-btn-direct').style.fontWeight = isReg ? 'normal' : '700';
   if(!isReg) renderDirectPokeList();
 }
@@ -5561,29 +5515,6 @@ function initSeasonFilter() {
 
 
 
-// ===== テーマ切替 =====
-var THEMES = {dark:{"--bg":"#07090f","--bg2":"#0b0e1a","--panel":"#0f1423","--border":"#1a2540","--border2":"#243356","--accent":"#00c8f0","--accent2":"#ff3060","--accent3":"#ffc800","--green":"#00e676","--text":"#d8e8ff","--text2":"#4a6080","--text3":"#7a90b0"},light:{"--bg":"#e8f4f8","--bg2":"#d0e8f0","--panel":"#f4fbff","--border":"#90c8e0","--border2":"#60a8cc","--accent":"#0066aa","--accent2":"#cc1040","--accent3":"#cc7700","--green":"#007744","--text":"#051828","--text2":"#2a5070","--text3":"#0a3050"}};
-function applyTheme(theme) {
-  var vars = THEMES[theme] || THEMES.dark;
-  var root = document.documentElement.style;
-  for(var k in vars) root.setProperty(k, vars[k]);
-  localStorage.setItem('pokeedge_theme', theme);
-  var btn = document.getElementById('theme-btn');
-  if(btn) btn.textContent = theme === 'light' ? '🌙' : '☀️';
-  document.documentElement.setAttribute('data-theme', theme);
-}
-function toggleTheme() {
-  var current = localStorage.getItem('pokeedge_theme') || 'dark';
-  applyTheme(current === 'dark' ? 'light' : 'dark');
-}
-// 即時適用
-(function(){
-  var t = localStorage.getItem('pokeedge_theme') || 'dark';
-  var vars = THEMES[t] || THEMES.dark;
-  var root = document.documentElement.style;
-  for(var k in vars) root.setProperty(k, vars[k]);
-  document.documentElement.setAttribute('data-theme', t);
-})();
 
 
 function toggleNav(){
