@@ -16,6 +16,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-sync.js"></script>
 <script src="held-item-stats.js"></script>
+<script src="damage-status.js"></script>
 <script src="usage-tracker.js"></script>
 
 <link rel="icon" type="image/png" href="favicon.png">
@@ -1101,13 +1102,10 @@ function getValidMoves(slot){ return (slot.moves || []).map(name=>String(name ||
 function normalizeItemText(item){ return String(item || '').normalize('NFKC').replace(/\s+/g,'').trim(); }
 function getItemRecordByName(item){ const key = normalizeItemText(item); if(!key) return null; return BELONGINGS.find(it=>normalizeItemText(getItemName(it))===key) || null; }
 function getItemEffectText(item){ const rec = getItemRecordByName(item); return String(rec?.effect || '').normalize('NFKC'); }
-const MOVE_KNOCK_OFF_UNREMOVABLE_KEYWORDS = ['ナイト','メモリ','ドライブ','プレート','おめん'];
-const MOVE_KNOCK_OFF_UNREMOVABLE_NAMES = new Set(['くちたけん','くちたたて','だいしらたま','こんごうだま','はっきんだま','こころのしずく']);
 function getMoveKnockOffState(item){
   const raw = String(item || '').trim();
   if(!raw) return {hasItem:false, removable:false, label:'なし'};
-  const compact = normalizeItemText(raw);
-  const removable = !(MOVE_KNOCK_OFF_UNREMOVABLE_KEYWORDS.some(key=>compact.includes(key)) || MOVE_KNOCK_OFF_UNREMOVABLE_NAMES.has(compact));
+  const removable = DamageStatus.isRemovableItem(raw);
   return {hasItem:true, removable, label:raw};
 }
 function parseHits(raw){
@@ -1330,6 +1328,9 @@ function resolveMovePower(move, atkSlot, defSlot, weather, field=''){
   let power = Number(move.power || 0) || 0;
   const notes = [];
   if(move.name==='ウェザーボール' && weather && WB_MAP[weather]){ power = 100; }
+  const facadeMult = DamageStatus.facade(move.name, quickGetCondition(atkSlot).status);
+  power *= facadeMult;
+  if(facadeMult!==1) notes.push('からげんき: 状態異常で威力×2');
   if(HP_LOW_POWER_MOVES.has(move.name)){
     const hpPercent = quickGetCondition(atkSlot).hpPercent;
     power = quickHpLowPower(hpPercent);
@@ -1553,6 +1554,10 @@ function calcDamageResult(atkSlot, moveName, defSlot, weather, field){
   const defenseCategory = SPECIAL_DEFENSE_MOVES.has(move.name) || isBodyPress || rawCategory==='物理' ? '物理' : '特殊';
   const eff = typeEffWithAbility(resolvedType.type, defTypes, defSlot.ability, move.name || '', atkSlot.ability);
   const abilityPowerInfo = getAttackAbilityPowerInfo(atkSlot, move, resolvedType.type, rawCategory, eff, weather);
+  const atkStatus = quickGetCondition(atkSlot).status;
+  const toxicBoost = DamageStatus.toxicBoost(atkSlot.ability, rawCategory, atkStatus, atkSlot.gameMode==='champions');
+  if(toxicBoost!==1) abilityPowerInfo.notes.push(`どくぼうそう: 物理技威力×${toxicBoost}`);
+  const burnPenalty = atkSlot.ability==='こんじょう' ? 1 : DamageStatus.burnPenalty(rawCategory, move.name, atkStatus);
   const fieldDamageInfo = getFieldDamageInfo(field, move.name, resolvedType.type, atkSlot, defSlot);
   const criticalInfo = quickCriticalInfo(atkSlot, defSlot, move);
   const scrappyNote = quickAbilityLetsNormalFightingHitGhost(atkSlot.ability) && quickIsNormalOrFightingType(resolvedType.type) && defTypes.includes('ゴースト')
@@ -1611,7 +1616,7 @@ function calcDamageResult(atkSlot, moveName, defSlot, weather, field){
   const knockOffState = move.name==='はたきおとす' ? getMoveKnockOffState(defSlot.item) : {hasItem:false, removable:false};
 
   function buildOutcome(usedPower, extraNotes=[]){
-    const effectivePower = Math.max(1, Math.floor(usedPower * powerMult));
+    const effectivePower = Math.max(1, DamageStatus.roundPower(usedPower, powerMult, toxicBoost));
     const base = Math.floor(Math.floor(Math.floor(level*2/5+2) * effectivePower * effectiveAttack / effectiveDefense) / 50) + 2;
     const rolls = [];
     for(let i=85;i<=100;i++){
@@ -1624,7 +1629,7 @@ function calcDamageResult(atkSlot, moveName, defSlot, weather, field){
       dmg = Math.floor(dmg * fieldDamageInfo.damageMult);
       if(criticalInfo.active) dmg = Math.floor(dmg * criticalInfo.mult);
       dmg = Math.floor(dmg * i / 100);
-      rolls.push(dmg);
+      rolls.push(Math.floor(dmg * burnPenalty));
     }
     const singleMin = rolls[0];
     const singleMax = rolls[rolls.length - 1];
@@ -1993,12 +1998,13 @@ function quickRenderFieldChips(){
 }
 function quickStageMult(stage){ const s = Math.max(-6, Math.min(6, parseInt(stage||0,10)||0)); return s >= 0 ? (2+s)/2 : 2/(2-s); }
 function quickApplyStage(value, stage){ return Math.max(1, Math.floor(value * quickStageMult(stage))); }
-function quickDefaultCondition(){ return {faintedAllies:0, lowHp:false, flashFire:false, hpPercent:100, proteanUsed:false, proteanType:'', targetPoisoned:false, metronomeCount:1}; }
+function quickDefaultCondition(){ return {status:'', faintedAllies:0, lowHp:false, flashFire:false, hpPercent:100, proteanUsed:false, proteanType:'', targetPoisoned:false, metronomeCount:1}; }
 function quickNormalizeCondition(condition){
   const src = condition && typeof condition === 'object' ? condition : {};
   const proteanType = QUICK_TYPE_NAMES.includes(src.proteanType) ? src.proteanType : '';
   return {
     faintedAllies: Math.max(0, Math.min(2, parseInt(src.faintedAllies || 0, 10) || 0)),
+    status: DamageStatus.normalize(src.status),
     lowHp: !!src.lowHp,
     flashFire: !!src.flashFire,
     hpPercent: Math.max(1, Math.min(100, parseInt(src.hpPercent || 100, 10) || 100)),
@@ -2025,6 +2031,7 @@ function quickSetCondition(role, key, value){
   const slot = quickSlot(role);
   const condition = quickGetCondition(slot);
   if(key === 'faintedAllies') condition.faintedAllies = Math.max(0, Math.min(2, parseInt(value || 0, 10) || 0));
+  if(key === 'status') condition.status = DamageStatus.normalize(value);
   if(key === 'lowHp') condition.lowHp = value === true || value === 'true' || value === 1 || value === '1';
   if(key === 'flashFire') condition.flashFire = value === true || value === 'true' || value === 1 || value === '1';
   if(key === 'hpPercent') condition.hpPercent = Math.max(1, Math.min(100, parseInt(value || 100, 10) || 100));
@@ -2346,8 +2353,10 @@ function quickConditionControls(role, slot){
   const needsProtean = quickHasProteanAbility(slot);
   const needsMerciless = role === 'attacker' && ability === 'ひとでなし';
   const needsMetronome = role === 'attacker' && normalizeItemText(slot.item || '').includes('メトロノーム');
-  if(!needsFainted && !needsLowHp && !needsFlashFire && !needsSelfHp && !needsTargetHp && !needsProtean && !needsMerciless && !needsMetronome) return '';
   const parts = [];
+  if(role === 'attacker'){
+    parts.push(`<div class="rank-box"><label class="label" for="quick-attacker-status">攻撃側の状態異常</label><select id="quick-attacker-status" class="input" onchange="quickSetCondition('attacker','status',this.value)">${DamageStatus.optionsHtml(condition.status)}</select></div>`);
+  }
   if(needsFainted){
     parts.push(`<div class="rank-box"><div class="label">味方ひんし数</div><div class="segment-grid">${[0,1,2].map(n=>`<button type="button" class="segment-btn ${condition.faintedAllies===n?'active':''}" onclick="quickSetCondition('${role}','faintedAllies',${n})">${n}体</button>`).join('')}</div></div>`);
   }
@@ -2373,7 +2382,7 @@ function quickConditionControls(role, slot){
   if(needsMetronome){
     parts.push(`<div class="rank-box" style="grid-column:1/-1"><div class="label">メトロノーム連続使用</div><div class="segment-grid">${[1,2,3,4,5,6].map(n=>`<button type="button" class="segment-btn ${condition.metronomeCount===n?'active':''}" onclick="quickSetCondition('${role}','metronomeCount',${n})">${n===1?'1回目':(n===6?'6回目以降':'{N}回目').replace('{N}', n)}${n===1?'':` ×${quickMetronomeMultiplier(n).toFixed(1)}`}</button>`).join('')}</div></div>`);
   }
-  return `<div class="field" style="grid-column:1/-1"><div class="label">発動条件</div><div class="rank-grid">${parts.join('')}</div></div>`;
+  return parts.length ? `<div class="field" style="grid-column:1/-1"><div class="label">発動条件</div><div class="rank-grid">${parts.join('')}</div></div>` : '';
 }
 function quickRenderSettings(role){
   const slot = quickSlot(role);

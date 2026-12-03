@@ -19,6 +19,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-sync.js"></script>
 <script src="held-item-stats.js"></script>
+<script src="damage-status.js"></script>
 <script src="usage-tracker.js"></script>
 <script>window.addEventListener("DOMContentLoaded", async()=>{ if(typeof initAuth==="function") await initAuth(); });</script>
 <style>
@@ -468,7 +469,10 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:18px
             <label for="free-rank">攻撃 / 特攻ランク</label>
             <select id="free-rank"></select>
           </div>
-          <div></div>
+          <div>
+            <label for="free-atk-status">攻撃側の状態異常</label>
+            <select id="free-atk-status"></select>
+          </div>
         </div>
         <div class="field-grid">
           <div id="free-last-respects-wrap" style="display:none;">
@@ -686,7 +690,7 @@ const STATE = {
   frameReady: false,
   updateToken: 0,
   defender: { baseName: '', formName: '', nature: 'がんばりや', ability: '', item: '1', rank: '0', atkRank: '0', ev: {hp:0,atk:0,def:0,spd:0}, abilityOptions: [] },
-  free: { baseName: '', formName: '', nature: 'がんばりや', ability: '', item: 'none', rank: '0', move: '', freeMove: '', weather: '', faintedLastRespects: '0', faintedSupreme: '0', ev: {atk:0,def:0,spa:0}, moveOptions: [], abilityOptions: [] },
+  free: { baseName: '', formName: '', nature: 'がんばりや', ability: '', item: 'none', rank: '0', move: '', freeMove: '', weather: '', status: '', faintedLastRespects: '0', faintedSupreme: '0', ev: {atk:0,def:0,spa:0}, moveOptions: [], abilityOptions: [] },
   rankingSelected: [],
   rankingConfigs: {},
   defenderWindowOpen: true
@@ -1062,6 +1066,7 @@ function renderFreeSection(){
   populateAbilitySelect('free-ability', STATE.free.abilityOptions, STATE.free.ability, isMegaName(STATE.free.formName || STATE.free.baseName));
   renderSelectOptions('free-item', ATTACK_ITEM_OPTIONS, STATE.free.item || 'none');
   renderSelectOptions('free-rank', RANK_OPTIONS, STATE.free.rank || '0');
+  el('free-atk-status').innerHTML = DamageStatus.optionsHtml(STATE.free.status);
   renderMoveSelect('free-move', STATE.free.moveOptions, STATE.free.move);
   el('free-weather').innerHTML = weatherOptionsHtml(STATE.free.weather || '');
   if(el('free-fainted-last-respects')){
@@ -1080,6 +1085,7 @@ function renderFreeSection(){
   el('free-ability').onchange = () => { STATE.free.ability = el('free-ability').value; if(el('free-supreme-wrap')) el('free-supreme-wrap').style.display = shouldShowSupremeControl(STATE.free) ? '' : 'none'; scheduleUpdateAllResults(); };
   el('free-item').onchange = () => { STATE.free.item = el('free-item').value || 'none'; scheduleUpdateAllResults(); };
   el('free-rank').onchange = () => { STATE.free.rank = el('free-rank').value || '0'; scheduleUpdateAllResults(); };
+  el('free-atk-status').onchange = () => { STATE.free.status = el('free-atk-status').value; scheduleUpdateAllResults(); };
   el('free-move').onchange = () => { STATE.free.move = el('free-move').value; STATE.free.freeMove=''; el('free-move-free').value=''; if(el('free-last-respects-wrap')) el('free-last-respects-wrap').style.display = shouldShowLastRespectsControl(STATE.free) ? '' : 'none'; scheduleUpdateAllResults(); };
   el('free-weather').onchange = () => { STATE.free.weather = el('free-weather').value || ''; scheduleUpdateAllResults(); };
   if(el('free-fainted-last-respects')) el('free-fainted-last-respects').onchange = () => { STATE.free.faintedLastRespects = el('free-fainted-last-respects').value || '0'; scheduleUpdateAllResults(); };
@@ -1126,6 +1132,7 @@ function ensureRankingConfig(name){
     item: rankedItem?.value || 'none',
     rank: '0',
     weather: '',
+    status: '',
     faintedLastRespects: '0',
     faintedSupreme: '0',
     ev: {atk: clamp32(spread.atk), def: clamp32(spread.def), spa: clamp32(spread.spa)}
@@ -1237,7 +1244,10 @@ function rankingCardHtml(name, cfg, row){
                 ${RANK_OPTIONS.map(v => `<option value="${escapeHtml(v.value)}" ${String(v.value)===String(cfg.rank||'0')?'selected':''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
-            <div></div>
+            <div>
+              <label for="rank-atk-status-${key}">攻撃側の状態異常</label>
+              <select id="rank-atk-status-${key}" data-rank-atk-status="${key}">${DamageStatus.optionsHtml(cfg.status)}</select>
+            </div>
           </div>
           <div class="field-grid">
             <div id="rank-last-respects-wrap-${key}" style="display:${shouldShowLastRespectsControl(cfg)?'':'none'};">
@@ -1366,6 +1376,13 @@ function bindRankingCardEvents(){
       scheduleUpdateAllResults();
     });
   });
+  el('ranking-selected-list').querySelectorAll('[data-rank-atk-status]').forEach(node => {
+    node.addEventListener('change', () => {
+      const name = decodeURIComponent(node.dataset.rankAtkStatus.replace(/_/g, '%'));
+      ensureRankingConfig(name).status = node.value;
+      scheduleUpdateAllResults();
+    });
+  });
   el('ranking-selected-list').querySelectorAll('[data-rank-last-respects]').forEach(node => {
     node.addEventListener('change', () => {
       const name = decodeURIComponent(node.dataset.rankLastRespects.replace(/_/g, '%'));
@@ -1485,6 +1502,7 @@ function fillAttackerIntoFrame(win, attackerName, stateObj){
   if(win.el('atk-fainted-last-respects')) win.el('atk-fainted-last-respects').value = String(stateObj.faintedLastRespects || '0');
   if(win.el('atk-fainted-supreme')) win.el('atk-fainted-supreme').value = String(stateObj.faintedSupreme || '0');
   if(win.el('atk-weather')) win.el('atk-weather').value = stateObj.weather || '';
+  win.el('atk-status').value = stateObj.status || '';
   win.recalcAtk();
   return true;
 }

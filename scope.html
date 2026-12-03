@@ -1222,6 +1222,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:16
   <div style="font-size:10px;"><a href="policy.html" style="color:var(--text2);text-decoration:none;">プライバシーポリシー / 利用規約</a></div>
 </footer>
 <script src="ranking-season-helper.js"></script>
+<script src="damage-status.js"></script>
 
 <script>
 // ===== インラインデータ =====
@@ -1385,33 +1386,27 @@ const NATURE_TABLE = {
 };
 const NATURE_NAMES = Object.keys(NATURE_TABLE);
 
-// ===== 実数値計算（Pokémon Champions） =====
-function convertChampionsPointToVirtualEv(point){
-  const p = Math.max(0, Math.floor(Number(point) || 0));
-  if(p <= 32) return p >= 32 ? 252 : p * 8;
-  return Math.min(252, p);
-}
-function calcHP(base, ev, lv){
-  const virtualEv = convertChampionsPointToVirtualEv(ev||0);
-  return Math.floor((Math.floor((base*2 + 31 + Math.floor(virtualEv/4)) * lv / 100) + 10 + lv));
-}
-function calcStat(base, ev, lv, natureMult){
-  const nature = natureMult || 1;
-  const virtualEv = convertChampionsPointToVirtualEv(ev||0);
-  return Math.floor((Math.floor((base*2 + 31 + Math.floor(virtualEv/4)) * lv / 100) + 5) * nature);
-}
-function calcAllStats(poke, natureName, spread, lv){
-  lv = lv||50;
-  const n = NATURE_TABLE[natureName] || NATURE_TABLE['がんばりや'];
-  const ev = spread||{hp:0,atk:0,def:0,spa:0,spd:0,spe:0};
+// ===== 実数値計算 =====
+function calcAllStats(poke, natureName, spread, lv=50, champions=true, iv=31){
+  const nature = NATURE_TABLE[natureName] || NATURE_TABLE['がんばりや'];
+  const ev = spread || {};
+  // Older Scope builds may contain traditional EVs even without a game mode.
+  const stat = (key, bonus, natureMult=1) => {
+    const value = Math.max(0, Math.floor(Number(ev[key]) || 0));
+    const usePoints = champions && value <= 32;
+    const points = usePoints ? value : 0;
+    const evContribution = usePoints ? 0 : Math.floor(Math.min(252, value)/4);
+    const base = Math.floor((poke[key]*2 + (champions ? 31 : iv) + evContribution)*lv/100) + bonus;
+    return Math.floor(base*natureMult) + Math.floor(points*natureMult);
+  };
   return {
-    hp: calcHP(poke.hp, ev.hp||0, lv),
-    atk: calcStat(poke.atk, ev.atk||0, lv, n.atk),
-    def: calcStat(poke.def, ev.def||0, lv, n.def),
-    spa: calcStat(poke.spa, ev.spa||0, lv, n.spa),
-    spd: calcStat(poke.spd, ev.spd||0, lv, n.spd),
-    spe: calcStat(poke.spe, ev.spe||0, lv, n.spe),
-    lv: lv
+    hp: stat('hp', 10+lv),
+    atk: stat('atk', 5, nature.atk),
+    def: stat('def', 5, nature.def),
+    spa: stat('spa', 5, nature.spa),
+    spd: stat('spd', 5, nature.spd),
+    spe: stat('spe', 5, nature.spe),
+    lv
   };
 }
 function estimateStatsDefault(poke){
@@ -1473,7 +1468,7 @@ function getSpreadForSlot(slot){
   return cloneSpread(slot && slot.baseSpread ? slot.baseSpread : DEFAULT_SPREAD);
 }
 function rebuildSlotStats(slot){
-  slot.stats = calcAllStats(slot.poke, slot.natureName, getSpreadForSlot(slot), slot.lv||50);
+  slot.stats = calcAllStats(slot.poke, slot.natureName, getSpreadForSlot(slot), slot.lv||50, slot.gameMode!=='classic', slot.iv);
   return slot;
 }
 function createSlot(poke, opts){
@@ -1493,6 +1488,8 @@ function createSlot(poke, opts){
     natureName: Object.prototype.hasOwnProperty.call(opts,'natureName') ? (opts.natureName || 'がんばりや') : (profile.natureName || 'がんばりや'),
     baseSpread: cloneSpread(opts.spread || profile.spread),
     lv: opts.lv || 50,
+    gameMode: opts.gameMode || 'champions',
+    iv: opts.iv ?? 31,
     moves: hasExplicitMoves ? (Array.isArray(opts.moves) ? opts.moves : []) : getEstimatedAtkMoves(displayPoke),
     moveSource,
     item: opts.item || '',
@@ -1720,14 +1717,12 @@ function getScopeBattleResolvedSlot(slot){
   if(!resolvedPoke || resolvedPoke.name === slot.poke.name){
     return slot;
   }
-  const spread = getSpreadForSlot(slot);
   const resolved = Object.assign({}, slot, {
     poke: resolvedPoke,
     abilityOptions: getAbilityOptions(resolvedPoke),
     ability: getScopeBattleResolvedAbility(slot, resolvedPoke)
   });
-  resolved.stats = calcAllStats(resolvedPoke, slot.natureName || 'がんばりや', spread, slot.lv || 50);
-  return resolved;
+  return rebuildSlotStats(resolved);
 }
 function getScopeBattleDisplayName(slot){
   const resolved = getScopeBattleResolvedSlot(slot);
@@ -1795,16 +1790,16 @@ function toggleScopeBattleMega(side){
   if(document.getElementById('phase-6') && document.getElementById('phase-6').classList.contains('active')) renderScopeWinPlan();
 }
 
-function clampScopeEvValue(value){
+function clampScopeEvValue(value, gameMode){
   const n = parseInt(value,10);
   if(!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(32, n));
+  return Math.max(0, Math.min(gameMode==='classic' ? 252 : 32, n));
 }
 function renderEvEditor(side, idx, slot){
   const spread = getSpreadForSlot(slot);
   const labels = {hp:'H',atk:'A',def:'B',spa:'C',spd:'D',spe:'S'};
   return '<div class="ev-edit-grid">'+['hp','atk','def','spa','spd','spe'].map(k=>
-    '<label class="ev-edit-cell"><span>'+labels[k]+'</span><input type="number" min="0" max="32" step="1" value="'+(spread[k]||0)+'" onchange="setSlotEv(\''+side+'\','+idx+',\''+k+'\',this.value)"></label>'
+    '<label class="ev-edit-cell"><span>'+labels[k]+'</span><input type="number" min="0" max="'+(slot.gameMode==='classic' ? 252 : 32)+'" step="1" value="'+(spread[k]||0)+'" onchange="setSlotEv(\''+side+'\','+idx+',\''+k+'\',this.value)"></label>'
   ).join('')+'</div>';
 }
 function setSlotEv(side, idx, key, value){
@@ -1812,7 +1807,7 @@ function setSlotEv(side, idx, key, value){
   const slot = party[idx];
   if(!slot || !['hp','atk','def','spa','spd','spe'].includes(key)) return;
   const current = getSpreadForSlot(slot);
-  current[key] = clampScopeEvValue(value);
+  current[key] = clampScopeEvValue(value, slot.gameMode);
   slot.baseSpread = cloneSpread(current);
   slot.presetKey = 'custom';
   rebuildSlotStats(slot);
@@ -1947,14 +1942,14 @@ function getScopeDamageOptionNotes(atkSlot, move, usedType, usedPower){
   if(move && move.name==='ウェザーボール' && activeWeather) notes.push('ウェザーボール:'+usedType+' 威力'+usedPower);
   return notes;
 }
-function calcDmgRange(atkSt, defSt, power, lv, eff, stab, defHP, hpPct, extraMod, hitsInfo){
+function calcDmgRange(atkSt, defSt, power, lv, eff, stab, defHP, hpPct, extraMod, hitsInfo, burnPenalty){
   const hits = hitsInfo || {min:1,max:1};
   if(eff===0) return {min:0,max:0,label:'無効',cls:'mu-null',hits};
   if(!power||!atkSt||!defSt) return null;
   const base = Math.floor(Math.floor(Math.floor(lv*2/5+2)*power*atkSt/defSt)/50+2);
   const full = Math.floor(base*stab*extraMod)*eff;
-  const singleMin = Math.floor(full*0.85);
-  const singleMax = Math.floor(full);
+  const singleMin = Math.floor(full*0.85*burnPenalty);
+  const singleMax = Math.floor(full*burnPenalty);
   const totalMin = singleMin * hits.min;
   const totalMax = singleMax * hits.max;
   const pMin = Math.round(totalMin/defHP*100);
@@ -2071,7 +2066,6 @@ const SCOPE_FIELD_JP = {
   levitate:'\u3075\u3086\u3046',
   magicGuard:'\u30de\u30b8\u30c3\u30af\u30ac\u30fc\u30c9',
   guts:'\u3053\u3093\u3058\u3087\u3046',
-  facade:'\u304b\u3089\u3052\u3093\u304d',
   bodyPress:'\u30dc\u30c7\u30a3\u30d7\u30ec\u30b9',
   psyshock:'サイコショック',
   earthquake:'じしん',
@@ -2150,18 +2144,17 @@ function getScopeFieldEffectiveHpPct(slot, hpPct, context){
 }
 function getScopeFieldDamageAdjustments(context, atkSlot, move, defSlot, usedType){
   const state = getScopeFieldStateForCalc();
-  if(!state) return {mod:1, notes:[]};
+  if(!state) return {mod:1, powerMult:1, burnPenalty:1, notes:[]};
   const atkSide = context && context.atkSide;
   const defSide = context && context.defSide;
   const atkField = getScopeFieldSide(atkSide);
   const defField = getScopeFieldSide(defSide);
   const notes = [];
   let mod = 1;
+  let powerMult = 1;
 
-  if(atkField.status === 'burn' && move.category === SCOPE_FIELD_JP.physical && move.name !== SCOPE_FIELD_JP.facade && atkSlot.ability !== SCOPE_FIELD_JP.guts){
-    mod *= 0.5;
-    notes.push('やけど物理0.5');
-  }
+  const burnPenalty = atkSlot.ability === SCOPE_FIELD_JP.guts ? 1 : DamageStatus.burnPenalty(move.category, move.name, atkField.status);
+  if(burnPenalty!==1) notes.push('やけど物理0.5');
 
   if(defField.auroraVeil > 0){
     mod *= 0.5;
@@ -2178,11 +2171,11 @@ function getScopeFieldDamageAdjustments(context, atkSlot, move, defSlot, usedTyp
   const atkGrounded = isScopeFieldGrounded(atkSlot);
   const defGrounded = isScopeFieldGrounded(defSlot);
   if(terrain === 'electric' && usedType === SCOPE_FIELD_JP.electric && atkGrounded){
-    mod *= 1.3;
+    powerMult *= 1.3;
     notes.push('EF でんき1.3');
   }else if(terrain === 'grassy'){
     if(usedType === SCOPE_FIELD_JP.grass && atkGrounded){
-      mod *= 1.3;
+      powerMult *= 1.3;
       notes.push('GF くさ1.3');
     }
     if([SCOPE_FIELD_JP.earthquake,SCOPE_FIELD_JP.bulldoze,SCOPE_FIELD_JP.magnitude].includes(move.name) && defGrounded){
@@ -2190,14 +2183,14 @@ function getScopeFieldDamageAdjustments(context, atkSlot, move, defSlot, usedTyp
       notes.push('GF 地面技0.5');
     }
   }else if(terrain === 'psychic' && usedType === SCOPE_FIELD_JP.psychic && atkGrounded){
-    mod *= 1.3;
+    powerMult *= 1.3;
     notes.push('PF エスパー1.3');
   }else if(terrain === 'misty' && usedType === SCOPE_FIELD_JP.dragon && defGrounded){
     mod *= 0.5;
     notes.push('MF ドラゴン0.5');
   }
 
-  return {mod, notes};
+  return {mod, powerMult, burnPenalty, notes};
 }
 function getScopeTerrainMoveBasePower(atkSlot, move, defSlot, power){
   const state = getScopeFieldStateForCalc();
@@ -2241,10 +2234,17 @@ function calcMoveDmg(atkSlot, move, defSlot, defHpPct, context){
   const adjustedMove = Object.assign({}, move, {type:mtype, power});
   const terrainPower = getScopeTerrainMoveBasePower(atkSlot, adjustedMove, defSlot, power);
   power = terrainPower.power || power;
+  const atkStatus = getScopeFieldSide(context.atkSide).status;
+  const facadeMult = DamageStatus.facade(moveName, atkStatus);
+  const toxicBoost = DamageStatus.toxicBoost(atkSlot.ability, move.category, atkStatus, atkSlot.gameMode!=='classic');
+  const fieldAdjust = getScopeFieldDamageAdjustments(context, atkSlot, adjustedMove, defSlot, mtype);
+  const knockOffMult = moveName==='はたきおとす' && DamageStatus.isRemovableItem(defSlot.item) ? 1.5 : 1;
+  power = DamageStatus.roundPower(power, facadeMult * fieldAdjust.powerMult * knockOffMult, toxicBoost);
   adjustedMove.power = power;
   const adjust = getAbilityDamageAdjustments(atkSlot, adjustedMove, defSlot, baseEff, effectiveDefHpPct);
-  const fieldAdjust = getScopeFieldDamageAdjustments(context, atkSlot, adjustedMove, defSlot, mtype);
   let detailNotes = getScopeDamageOptionNotes(atkSlot, adjustedMove, mtype, power).concat(terrainPower.notes, fieldAdjust.notes, hpInfo.notes);
+  if(facadeMult!==1) detailNotes.push('からげんき: 状態異常で威力×2');
+  if(toxicBoost!==1) detailNotes.push(`どくぼうそう: 物理技威力×${toxicBoost}`);
   if(scopeAbilityLetsNormalFightingHitGhost(atkSlot.ability) && scopeIsNormalOrFightingType(mtype) && defTypes.includes('ゴースト')){
     detailNotes.push((atkSlot.ability || '特性') + ': ゴースト無効を通常相性化');
   }
@@ -2275,7 +2275,7 @@ function calcMoveDmg(atkSlot, move, defSlot, defHpPct, context){
     else if(mtype==='ほのお') weatherDmgMod = 0.5;
   }
   const hitsInfo = parseHits(adjustedMove.hits || '1');
-  const result = calcDmgRange(aSt, dSt, power, atkStats.lv, adjust.eff, stab, defStats.hp, effectiveDefHpPct, adjust.mod * weatherDmgMod * fieldAdjust.mod, hitsInfo);
+  const result = calcDmgRange(aSt, dSt, power, atkStats.lv, adjust.eff, stab, defStats.hp, effectiveDefHpPct, adjust.mod * weatherDmgMod * fieldAdjust.mod, hitsInfo, fieldAdjust.burnPenalty);
   if(result) result.detailNotes = detailNotes;
   return result;
 }
@@ -2772,7 +2772,7 @@ function addFromReg(id){
   if(!poke){alert('ポケモンが見つかりません: '+rec.pokeName);return;}
   // 登録済み個体は、登録した技をそのまま使う（ランキング推定へ差し替えない）
   const moves = normalizeScopeStoredMoves(rec.moves||[]);
-  myParty.push(buildSlot(poke, {natureName:rec.nature||null, spread:rec.ev||{hp:0,atk:0,def:0,spa:0,spd:0,spe:0}, lv:rec.lv||50, moves, moveSource:'registered', item:rec.item||'', ability:rec.ability||getDefaultAbilityForPokemon(poke), presetKey:'custom', profileSource:'registered'}));
+  myParty.push(buildSlot(poke, {natureName:rec.nature||null, spread:rec.ev||{hp:0,atk:0,def:0,spa:0,spd:0,spe:0}, lv:rec.lv||50, gameMode:rec.gameMode, iv:rec.iv, moves, moveSource:'registered', item:rec.item||'', ability:rec.ability||getDefaultAbilityForPokemon(poke), presetKey:'custom', profileSource:'registered'}));
   renderParty('my');
   autoAnalyze();
 }
@@ -2804,7 +2804,7 @@ async function loadFromParty(id){
     const poke = getScopePokeByName(m.pokeName);
     if(!poke) return;
     const moves = normalizeScopeStoredMoves(m.moves||[]);
-    myParty.push(buildSlot(poke, {natureName:m.nature||null, spread:m.ev||{hp:0,atk:0,def:0,spa:0,spd:0,spe:0}, lv:m.lv||50, moves, moveSource:'saved', item:m.item||'', ability:m.ability||getDefaultAbilityForPokemon(poke), presetKey:'custom', profileSource:'saved'}));
+    myParty.push(buildSlot(poke, {natureName:m.nature||null, spread:m.ev||{hp:0,atk:0,def:0,spa:0,spd:0,spe:0}, lv:m.lv||50, gameMode:m.gameMode, iv:m.iv, moves, moveSource:'saved', item:m.item||'', ability:m.ability||getDefaultAbilityForPokemon(poke), presetKey:'custom', profileSource:'saved'}));
   });
   scopeCurrentPartySource = {id:s.id || '', name:s.name || d.name || '保存構築', signature:scopePartySignatureFromSlots(myParty)};
   renderParty('my');
@@ -3898,14 +3898,13 @@ function getDamageSelectedSlots(side){
 }
 function makeScopeDamageVariant(entry, formPoke){
   const source = entry.slot;
-  const spread = getSpreadForSlot(source);
   const variant = Object.assign({}, source, {
     poke: formPoke,
     abilityOptions: getAbilityOptions(formPoke),
     moves: source.moves && source.moves.length ? source.moves : (shouldUseEstimatedMovesForSlot(source) ? getEstimatedAtkMoves(formPoke) : [])
   });
   if(!variant.abilityOptions.includes(variant.ability)) variant.ability = getDefaultAbilityForPokemon(formPoke);
-  variant.stats = calcAllStats(formPoke, source.natureName || 'がんばりや', spread, source.lv || 50);
+  rebuildSlotStats(variant);
   return Object.assign({}, entry, {slot:variant, variantName:formPoke.name, variantBaseName:getScopeCompactPokemonName(formPoke.name)});
 }
 function expandDamageSelectedSlots(entries){

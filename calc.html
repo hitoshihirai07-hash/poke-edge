@@ -981,10 +981,13 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
                   </select>
                 </div>
                 <div>
-                  <label class="corr-item" for="atk-burn">火傷</label>
-                  <select class="corr-select" id="atk-burn">
-                    <option value="1">なし ×1.0</option>
-                    <option value="0.5">火傷あり ×0.5（物理技）</option>
+                  <label class="corr-item" for="atk-status">攻撃側の状態異常</label>
+                  <select class="corr-select" id="atk-status">
+                    <option value="">なし</option>
+                    <option value="poison">どく</option>
+                    <option value="toxic">もうどく</option>
+                    <option value="burn">やけど</option>
+                    <option value="para">まひ</option>
                   </select>
                 </div>
                 <div>
@@ -1418,6 +1421,15 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
               <div class="calc-result-actions">
                 <button class="save-btn" type="button" onclick="saveCurrentCalcHistory()">履歴に保存</button>
                 <button class="save-btn" type="button" onclick="openCalcHistoryTab()">履歴を開く</button>
+                <label for="inner-ko-atk-status">主要技チェックの攻撃側状態異常
+                  <select class="corr-select" id="inner-ko-atk-status">
+                    <option value="">なし</option>
+                    <option value="poison">どく</option>
+                    <option value="toxic">もうどく</option>
+                    <option value="burn">やけど</option>
+                    <option value="para">まひ</option>
+                  </select>
+                </label>
                 <button class="save-btn" type="button" onclick="checkRegisteredMajorKOs()">このポケモンに倒せるのいるかな</button>
               </div>
               <div id="calc-history-status" style="font-size:10px;color:var(--text2);margin-top:8px;min-height:16px;"></div>
@@ -1450,6 +1462,21 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
             <div class="poke-types" id="atk2-types"></div>
             <div id="atk2-basestats"></div>
           </div>
+          <div id="atk2-ability-wrap" hidden>
+            <label for="atk2-ability">特性</label>
+            <select id="atk2-ability">
+              <option value="">なし</option>
+              <option value="どくぼうそう">どくぼうそう</option>
+            </select>
+          </div>
+          <label for="atk2-status">状態異常</label>
+          <select id="atk2-status">
+            <option value="">なし</option>
+            <option value="poison">どく</option>
+            <option value="toxic">もうどく</option>
+            <option value="burn">やけど</option>
+            <option value="para">まひ</option>
+          </select>
           <label>レベル</label>
           <input type="number" id="atk2-lv" oninput="recalcAtk2()" value="50" min="1" max="100">
           <label>性格</label>
@@ -1679,6 +1706,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:18
   <div style="font-size:10px;"><a href="policy.html" style="color:var(--text2);text-decoration:none;">プライバシーポリシー / 利用規約</a></div>
 </footer>
 <script src="held-item-stats.js"></script>
+<script src="damage-status.js"></script>
 <script src="ranking-season-helper.js"></script>
 <script>
 // ===== データ =====
@@ -2777,6 +2805,7 @@ function smartSwapSides(){
   const def = { base: window._defBase, search: el('def-search').value, lv: el('def-lv').value, nature: el('def-nature').value, iv: el('def-iv').value, mode: isDefChampions(), ability: el('def-ability').value, item: el('def-item').value, itemLabel: getSelectedLabel('def-item') };
 
   el('atk-search').value = def.search || def.base.name;
+  el('atk-status').value = '';
   initAtkPoke(def.base);
   el('atk-lv').value = def.lv;
   el('atk-nature').value = def.nature;
@@ -2886,14 +2915,11 @@ function toggleCalcRankingPanel(side){
   btn.textContent = nextOpen ? '閉じる' : '開く';
   if(nextOpen) renderCalcRankingPanel(side);
 }
-const CALC_KNOCK_OFF_UNREMOVABLE_KEYWORDS = ['ナイト','メモリ','ドライブ','プレート','おめん'];
-const CALC_KNOCK_OFF_UNREMOVABLE_NAMES = new Set(['くちたけん','くちたたて','だいしらたま','こんごうだま','はっきんだま','こころのしずく']);
 function getKnockOffItemStateFromText(itemText){
   const raw = String(itemText || '').trim();
   if(!raw || raw.startsWith('なし')) return {label:'なし', hasItem:false, removable:false, reason:'持ち物なし'};
   const label = raw.replace(/\s*×.*$/,'').trim();
-  const compact = label.replace(/\s+/g,'');
-  const removable = !(CALC_KNOCK_OFF_UNREMOVABLE_KEYWORDS.some(key=>compact.includes(key)) || CALC_KNOCK_OFF_UNREMOVABLE_NAMES.has(compact));
+  const removable = DamageStatus.isRemovableItem(label);
   return {label, hasItem:true, removable, reason:removable ? '持ち物あり' : '落とせない持ち物'};
 }
 
@@ -3500,10 +3526,8 @@ function applyFieldModifiers(fieldName, moveName, moveType, abilityExtraInfo, co
   }
   return {powerMult,dmgMult};
 }
-function applyRepresentativeAttackAbilityMods(atkAbName, moveName, moveType, moveCategory, abilityExtraInfo){
+function applyRepresentativeAttackAbilityMods(atkAbName, moveName, moveCategory, abilityExtraInfo, status, champions){
   let powerMult=1;
-  let atkStatMult=1;
-  let dmgMult=1;
   if(atkAbName==='かたいツメ' && isContactMoveName(moveName)){
     powerMult*=1.3;
     if(abilityExtraInfo) abilityExtraInfo.push('かたいツメ: 直接技×1.3');
@@ -3512,11 +3536,9 @@ function applyRepresentativeAttackAbilityMods(atkAbName, moveName, moveType, mov
     powerMult*=1.3;
     if(abilityExtraInfo) abilityExtraInfo.push('アナライズ: 技威力×1.3');
   }
-  if(atkAbName==='どくぼうそう' && moveCategory==='物理'){
-    dmgMult*=1.5;
-    if(abilityExtraInfo) abilityExtraInfo.push('どくぼうそう: 物理技×1.5');
-  }
-  return {powerMult,atkStatMult,dmgMult};
+  const toxicBoost = DamageStatus.toxicBoost(atkAbName, moveCategory, status, champions);
+  if(toxicBoost!==1 && abilityExtraInfo) abilityExtraInfo.push(`どくぼうそう: 物理技威力×${toxicBoost}`);
+  return {powerMult,toxicBoost};
 }
 function getRepresentativeDefenseAbilityMods(defAbName, moveName, moveType, defenseCategory){
   let immune=false;
@@ -4100,7 +4122,11 @@ function calcDamage(options={}) {
   const atkAbData=getAbilityByName(atkAbName);
   const atkAlly=el('atk-ally-ability').value||'1';
   const atkOther=el('atk-other').value||'1';
-  const atkBurn=el('atk-burn').value||'1';
+  const atkStatus=el('atk-status').value;
+  const atkBurn=atkStatus==='burn';
+  const facadeMult=DamageStatus.facade(moveName, atkStatus);
+  power*=facadeMult;
+  if(facadeMult!==1) abilityExtraInfo.push('からげんき: 状態異常で威力×2');
   let powerMult=1;
   // 特性による技・威力補正（最新対応分）
   if(atkAbName==='てつのこぶし'&&abilityHasListedMove('てつのこぶし',moveName)){
@@ -4166,9 +4192,8 @@ function calcDamage(options={}) {
   if(itemStatMult!==1){
     atkStatMult*=itemStatMult;
   }
-  const repAtkMods=applyRepresentativeAttackAbilityMods(atkAbName, moveName, mtype, moveCategory, abilityExtraInfo);
+  const repAtkMods=applyRepresentativeAttackAbilityMods(atkAbName, moveName, moveCategory, abilityExtraInfo, atkStatus, isAtkChampions());
   powerMult*=repAtkMods.powerMult;
-  atkStatMult*=repAtkMods.atkStatMult;
   if(['もらいび','もうか','げきりゅう','しんりょく','むしのしらせ'].includes(atkAbName)){
     const typeMap={'もらいび':'ほのお','もうか':'ほのお','げきりゅう':'みず','しんりょく':'くさ','むしのしらせ':'むし'};
     if(typeMap[atkAbName]===mtype) atkStatMult*=1.5;
@@ -4178,16 +4203,15 @@ function calcDamage(options={}) {
   if(atkAbName==='ごりむちゅう'&&moveCategory==='物理'){ atkStatMult*=1.5; abilityExtraInfo.push('ごりむちゅう: こうげき×1.5'); }
   if(atkAbName==='はりきり'&&moveCategory==='物理'){ atkStatMult*=1.5; abilityExtraInfo.push('はりきり: こうげき×1.5'); }
   let ignoreBurnPenalty=false;
-  if(atkAbName==='こんじょう'&&moveCategory==='物理'&&atkBurn==='0.5'){ atkStatMult*=1.5; ignoreBurnPenalty=true; abilityExtraInfo.push('こんじょう: こうげき×1.5 / やけど補正無視'); }
+  if(atkAbName==='こんじょう'&&moveCategory==='物理'&&atkBurn){ atkStatMult*=1.5; ignoreBurnPenalty=true; abilityExtraInfo.push('こんじょう: こうげき×1.5 / やけど補正無視'); }
   if(atkAbName==='サンパワー'&&moveCategory==='特殊'&&weather==='sunny'){ atkStatMult*=1.5; abilityExtraInfo.push('サンパワー: とくこう×1.5'); }
-  if(atkAbName==='ねつぼうそう'&&moveCategory==='特殊'&&atkBurn==='0.5'){ atkStatMult*=1.5; abilityExtraInfo.push('ねつぼうそう: とくこう×1.5'); }
+  if(atkAbName==='ねつぼうそう'&&moveCategory==='特殊'&&atkBurn){ atkStatMult*=1.5; abilityExtraInfo.push('ねつぼうそう: とくこう×1.5'); }
   if(atkAbName==='すなのちから'&&weather==='sand'&&['じめん','いわ','はがね'].includes(mtype)){ powerMult*=1.3; abilityExtraInfo.push('すなのちから: 対象タイプ技×1.3'); }
   if(atkAlly==='1.3_battery'&&moveCategory==='特殊') atkStatMult*=1.3;
   if(atkAlly==='1.5_steel'&&mtype==='はがね') atkStatMult*=1.5;
 
   let dmgMult=1;
   dmgMult*=fieldMods.dmgMult;
-  dmgMult*=repAtkMods.dmgMult;
   if(fieldName) abilityExtraInfo.push('場: '+getFieldLabel(fieldName));
   if(atkAbName==='ちからずく') dmgMult*=1.3;
   if(atkAbName==='いろめがね'&&eff<1) dmgMult*=2;
@@ -4197,7 +4221,7 @@ function calcDamage(options={}) {
     dmgMult*=supremeMult;
     abilityExtraInfo.push('そうだいしょう: 倒れた味方'+fainted+'体→×'+supremeMult.toFixed(1));
   }
-  if(atkBurn==='0.5'&&moveCategory==='物理'&&!ignoreBurnPenalty) dmgMult*=0.5;
+  if(!ignoreBurnPenalty) dmgMult*=DamageStatus.burnPenalty(moveCategory, moveName, atkStatus);
 
   const parentalBondBlocked = atkAbName==='おやこあい' && isParentalBondBlocked(moveName, hitsInfo, notes);
   const parentalBondActive = atkAbName==='おやこあい' && !parentalBondBlocked;
@@ -4254,8 +4278,11 @@ function calcDamage(options={}) {
   // ランク
   const atkRankValRaw = isBodyPress ? getStageValue('atk-extra-rank-def') : (isFoulPlay ? getStageValue('def-atk-rank') : getStageValue('atk-rank'));
   const defRankValRaw = parseInt(el('def-rank').value)||0;
-  const effPowBase=Math.floor(power*powerMult*skinMult);
-  const effPow=Math.floor(effPowBase * (moveName==='はたきおとす' && knockOffItemState.hasItem && knockOffItemState.removable ? 1.5 : 1));
+  const effPowBase=DamageStatus.roundPower(power, powerMult*skinMult, repAtkMods.toxicBoost);
+  const knockOffBoostedPower=repAtkMods.toxicBoost===1
+    ? Math.floor(effPowBase*1.5)
+    : DamageStatus.roundPower(power, powerMult*skinMult*1.5, repAtkMods.toxicBoost);
+  const effPow=knockOffItemState.removable ? knockOffBoostedPower : effPowBase;
   const isAlwaysCrit=String(alwaysCrit).toUpperCase()==='TRUE';
   const critNotes=[];
   const isMulti=hitsInfo.max>1;
@@ -4293,7 +4320,7 @@ function calcDamage(options={}) {
       let triTotalMin = 0, triTotalMax = 0;
       triDetails = [];
       tripleHits.forEach((hitPow, idx) => {
-        const ep = Math.floor(hitPow * powerMult * skinMult);
+        const ep = DamageStatus.roundPower(hitPow, powerMult*skinMult, repAtkMods.toxicBoost);
         const hitRes = calcBaseDamageRolls(lv, ep, effAtkScenario, effDefScenario, stab, eff, itemMult, scenarioDmgMult, weatherDmgMult);
         const hMin = hitRes.mn, hMax = hitRes.mx;
         triTotalMin += hMin;
@@ -4308,7 +4335,7 @@ function calcDamage(options={}) {
       pmx = Math.round(totalMx/hp*100);
       dmg1Min = mn;
       dmg1Max = mx;
-      rolls = calcBaseDamageRolls(lv, Math.floor(tripleHits[0]*powerMult*skinMult), effAtkScenario, effDefScenario, stab, eff, itemMult, scenarioDmgMult, weatherDmgMult).rolls;
+      rolls = calcBaseDamageRolls(lv, DamageStatus.roundPower(tripleHits[0], powerMult*skinMult, repAtkMods.toxicBoost), effAtkScenario, effDefScenario, stab, eff, itemMult, scenarioDmgMult, weatherDmgMult).rolls;
     } else {
       const firstHit = calcBaseDamageRolls(lv, scenarioEffPow, effAtkScenario, effDefScenario, stab, eff, itemMult, scenarioDmgMult, weatherDmgMult);
       rolls = firstHit.rolls;
@@ -4404,12 +4431,12 @@ function calcDamage(options={}) {
   const knockOffBoostNormalScenario = isKnockOffCompare
     ? (knockOffCompareMode==='actual_removable'
         ? normalScenario
-        : (isAlwaysCrit ? null : buildScenario(false, {effPow:Math.max(1, Math.floor(effPowBase * 1.5)), defStatMult:defStatMultBeforeItem, dmgMult:dmgMultBeforeItem})))
+        : (isAlwaysCrit ? null : buildScenario(false, {effPow:Math.max(1, knockOffBoostedPower), defStatMult:defStatMultBeforeItem, dmgMult:dmgMultBeforeItem})))
     : null;
   const knockOffBoostCritScenario = isKnockOffCompare
     ? (knockOffCompareMode==='actual_removable'
         ? critScenario
-        : buildScenario(true, {effPow:Math.max(1, Math.floor(effPowBase * 1.5)), defStatMult:defStatMultBeforeItem, dmgMult:dmgMultBeforeItem}))
+        : buildScenario(true, {effPow:Math.max(1, knockOffBoostedPower), defStatMult:defStatMultBeforeItem, dmgMult:dmgMultBeforeItem}))
     : null;
   const knockOffBaseNormalScenario = isKnockOffCompare
     ? (knockOffRemovedScenario || (isAlwaysCrit ? null : buildScenario(false, {effPow:effPowBase, defStatMult:defStatMultBeforeItem, dmgMult:dmgMultBeforeItem})))
@@ -4538,6 +4565,8 @@ function toggleAddMode(){
 }
 function initAtk2(p){
   window._atk2Base=p;
+  el('atk2-ability-wrap').hidden = !getPokemonAbilityCandidates(p.name).includes('どくぼうそう');
+  el('atk2-ability').value = '';
   el('atk2-no').textContent='#'+String(p.no).padStart(3,'0');
   el('atk2-name').textContent=p.name;
   const t1=p.type1?`<span class="type-pill tp-${p.type1}">${p.type1}</span>`:'';
@@ -4592,7 +4621,7 @@ function calcAddDamage(){
   const judgeHp=Math.max(1,remainingHp);
   const r1=calcOneDamage(window._atkStats,window._atkBase,window._defStats,window._defBase,lv1,type1,cat1,hits1,pow1,item1,moveName1,atkAbility1);
   const r1b=pow1b?calcOneDamage(window._atkStats,window._atkBase,window._defStats,window._defBase,lv1,type1b,cat1b,hits1b,pow1b,item1b,moveName1b,atkAbility1):null;
-  const r2=calcOneDamage(window._atk2Stats,window._atk2Base,window._defStats,window._defBase,lv2,type2,cat2,hits2,pow2,item2,moveName2,'',false);
+  const r2=calcOneDamage(window._atk2Stats,window._atk2Base,window._defStats,window._defBase,lv2,type2,cat2,hits2,pow2,item2,moveName2,el('atk2-ability').value,false);
   const totalMn=r1.mn+(r1b?r1b.mn:0)+r2.mn;
   const totalMx=r1.mx+(r1b?r1b.mx:0)+r2.mx;
   const pctMn=Math.round(totalMn/hp*100), pctMx=Math.round(totalMx/hp*100);
@@ -4652,19 +4681,27 @@ function calcOneDamage(atkSt,atkBase,defSt,defBase,lv,mtype,mcat,hits,power,item
   let stab=atkTypes.includes(mtype)?1.5:1;
   if(stab>1&&abilityName==='てきおうりょく') stab=2.0;
   const aura = getAuraModifier(mtype, abilityName, defAbilityNamePre);
-  const repAtkMods=applyRepresentativeAttackAbilityMods(abilityName, moveName, mtype, moveCategory, null);
+  const atkStatus=el(useMainAttackerRank ? 'atk-status' : 'atk2-status').value;
+  const champions=useMainAttackerRank ? isAtkChampions() : isAtk2Champions();
+  power*=DamageStatus.facade(moveName, atkStatus);
+  const repAtkMods=applyRepresentativeAttackAbilityMods(abilityName, moveName, moveCategory, null, atkStatus, champions);
   const fieldMods=applyFieldModifiers(fieldName, moveName, mtype, null, {atkBase, atkAbilityName:abilityName, defBase, defAbilityName:defAbilityNamePre});
-  let hitsPower=Math.max(1, Math.floor((power||0) * aura.mult * repAtkMods.powerMult * fieldMods.powerMult));
+  const powerMult=aura.mult * repAtkMods.powerMult * fieldMods.powerMult;
+  let hitsPower=Math.max(1, DamageStatus.roundPower(power, powerMult, repAtkMods.toxicBoost));
   if(moveName==='はたきおとす'){
     const knockOffItemState = getKnockOffItemStateFromText(getSelectedLabel('def-item'));
-    if(knockOffItemState.hasItem && knockOffItemState.removable) hitsPower = Math.max(1, Math.floor(hitsPower * 1.5));
+    if(knockOffItemState.hasItem && knockOffItemState.removable){
+      hitsPower = Math.max(1, repAtkMods.toxicBoost===1
+        ? Math.floor(hitsPower*1.5)
+        : DamageStatus.roundPower(power, powerMult*1.5, repAtkMods.toxicBoost));
+    }
   }
   const itemMult=getCalcAttackItemMultiplier(itemKey, mtype, moveCategory, eff, {isBodyPress, metronomeCount:getCalcMetronomeCount()});
   const itemStatMult=getCalcAttackItemStatMultiplier(itemKey, atkBase?.name || '', moveCategory, moveName, {isBodyPress});
 
   let abilityDmgMult=1;
-  abilityDmgMult*=repAtkMods.dmgMult;
   abilityDmgMult*=fieldMods.dmgMult;
+  if(abilityName!=='こんじょう') abilityDmgMult*=DamageStatus.burnPenalty(moveCategory, moveName, atkStatus);
   if(abilityName==='そうだいしょう'){
     const fainted=Math.min(5, Math.max(0, parseInt(el('atk-fainted-supreme')?.value||'0')||0));
     abilityDmgMult*=1 + 0.1 * fainted;
@@ -4925,7 +4962,7 @@ function getRecordMajorMoves(rec, poke){
   });
   return result.slice(0,6);
 }
-function calcInnerScanDamage(atkBase, atkStats, move, atkAbilityName, itemKey){
+function calcInnerScanDamage(atkBase, atkStats, move, atkAbilityName, itemKey, atkStatus, champions){
   let moveName=move.name||'';
   let mtype=move.type||'';
   const mcat=move.category||'';
@@ -5001,7 +5038,8 @@ function calcInnerScanDamage(atkBase, atkStats, move, atkAbilityName, itemKey){
   if(aura.mult!==1) powerMult*=aura.mult;
   const fieldMods=applyFieldModifiers(fieldName, moveName, mtype, null, {atkBase:window._atkBase, atkAbilityName, defBase:window._defBase, defAbilityName:defAbilityNamePre});
   powerMult*=fieldMods.powerMult;
-  const repAtkMods=applyRepresentativeAttackAbilityMods(atkAbilityName, moveName, mtype, moveCategory, null);
+  power*=DamageStatus.facade(moveName, atkStatus);
+  const repAtkMods=applyRepresentativeAttackAbilityMods(atkAbilityName, moveName, moveCategory, null, atkStatus, champions);
   powerMult*=repAtkMods.powerMult;
   let atkStatMult=1;
   if(['もらいび','もうか','げきりゅう','しんりょく','むしのしらせ'].includes(atkAbilityName)){
@@ -5014,7 +5052,7 @@ function calcInnerScanDamage(atkBase, atkStats, move, atkAbilityName, itemKey){
   if(atkAbilityName==='はりきり'&&moveCategory==='物理') atkStatMult*=1.5;
   let dmgMult=1;
   dmgMult*=fieldMods.dmgMult;
-  dmgMult*=repAtkMods.dmgMult;
+  if(atkAbilityName!=='こんじょう') dmgMult*=DamageStatus.burnPenalty(moveCategory, moveName, atkStatus);
   if(atkAbilityName==='スナイパー') dmgMult*=1.5;
   if(atkAbilityName==='ちからずく') dmgMult*=1.3;
   if(atkAbilityName==='いろめがね'&&eff<1) dmgMult*=2;
@@ -5053,7 +5091,8 @@ function calcInnerScanDamage(atkBase, atkStats, move, atkAbilityName, itemKey){
   const defRank=Math.max(-6, Math.min(6, parseInt(el('def-rank')?.value)||0));
   const effAtk=calcRankedBattleStat(atkStat, isFoulPlay ? getStageValue('def-atk-rank') : 0, itemStatMult*atkStatMult);
   const effDef=calcRankedBattleStat(defStat, defRank, defStatMult, weatherStatMult);
-  const effPow=Math.floor(power*powerMult*skinMult);
+  const knockOffMult=moveName==='はたきおとす' && getKnockOffItemStateFromText(getSelectedLabel('def-item')).removable ? 1.5 : 1;
+  const effPow=DamageStatus.roundPower(power, powerMult*skinMult*knockOffMult, repAtkMods.toxicBoost);
   const firstHit = calcBaseDamageRolls(parseInt((atkStats.lv)||50)||50, effPow, effAtk, effDef, stab, eff, itemMult, dmgMult, weatherDmgMult);
   let totalMn=firstHit.mn*hitsInfo.min;
   let totalMx=firstHit.mx*hitsInfo.max;
@@ -5107,6 +5146,7 @@ async function checkRegisteredMajorKOs(){
     return;
   }
   const rows=[];
+  const atkStatus=el('inner-ko-atk-status').value;
   for(const rec of sourceRecords){
     const poke = resolveInnerScanPokemon(rec);
     if(!poke) continue;
@@ -5120,7 +5160,7 @@ async function checkRegisteredMajorKOs(){
       let best=null;
       for(const ability of abilityCandidates){
         for(const itemName of itemCandidates){
-          const dmg = calcInnerScanDamage(poke, stats, move, ability, mapRecordItemToCalcKey(itemName, move.type));
+          const dmg = calcInnerScanDamage(poke, stats, move, ability, mapRecordItemToCalcKey(itemName, move.type), atkStatus, rec.gameMode!=='classic');
           if(!dmg) continue;
           const candidate={
             displayName: rec.displayName || rec.pokeName,
@@ -5460,7 +5500,7 @@ function bindAutoCalcEvents(){
     }
   });
   const ids = [
-    'atk-item','atk-metronome-count','atk-ally-ability','atk-burn','atk-current-hp-pct','atk-fainted-last-respects','atk-fainted-supreme','atk-other','atk-weather','atk-field',
+    'atk-item','atk-metronome-count','atk-ally-ability','atk-status','atk-current-hp-pct','atk-fainted-last-respects','atk-fainted-supreme','atk-other','atk-weather','atk-field',
     'def-item','def-wall','def-ally-ability','def-stealth-rock','def-spikes',
     'atk-rank','atk-extra-rank-def','atk-extra-rank-spd','atk-extra-rank-spe','atk-extra-rank-acc','atk-extra-rank-eva',
     'def-rank','def-atk-rank'
